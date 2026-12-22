@@ -56,6 +56,7 @@ function drawLive(now,X0,Y0,x0,y0,x1,y1){sheetT=0;const z=ppt,c=cx;let li=3;whil
   else{const s=Math.max(1.5*dpr,z*(p.c[1]=='f'?.055:.05));px(c,p.c,X-s/2,Y-s/2,s,s)}}parts=parts.filter(p=>p.l>0);
  // เครื่องบินอยู่เหนือทุกอย่าง มีเงาบนพื้น
  for(const r of air){const h=2.2+(r.id%3)*.35,X=SX(r.rx),Y=SY(r.ry);if(!far){c.globalAlpha=.28;c.fillStyle='#0c1420';c.beginPath();c.ellipse(X+z*.5,Y+z*.2,z*(r.k=='jet'?.7:1.2),z*.2,0,0,7);c.fill();c.globalAlpha=1}drawRide(c,r,li,z,X,Y-h*z,now)}
+ drawSky(now,li,z,SX,SY,ax,ay,bx,by,far,x0,y0,x1,y1);
  // ทอร์นาโด
  for(const t of tors){const f=(now/70|0)%6;if(!far)sprS(c,SP.us,li,SX(t.x),SY(t.y),z*3);sprS(c,SP['to'+f],li,SX(t.x),SY(t.y+.2),Math.max(z,10*dpr)*1.15)}
  // เอฟเฟกต์ตามเวลา

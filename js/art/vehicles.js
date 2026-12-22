@@ -34,5 +34,5 @@ function jetArt(d,e,C,f){if(e<6){for(let q=0;q<9;q++)d.r(24-q*1.5|0,17-q*.7|0,15
   const L=f?7:4;for(let q=0;q<L;q++)d.r(5-q,21+(q>>2),1,3-(q>>2),q<2?'gold':'lava',6);return}
  for(let q=0;q<11;q++){d.r(12+q*2,22-(q>>1),46-q*3,1,'iron',5-(q>7?0:1));d.r(12+q*2,23+(q>>2),46-q*3,1,'iron',3)}d.o(40,18,5,3,'teal',5);d.r(16,22,30,1,C,5);for(const x of [16,46]){d.b(x,24,8,4,'iron',3);d.r(x+1,28,6,1+(f?1:0),'teal',7)}d.p(58,22,'lava',6)}
 const RIDEFN={cannon:cannonArt,tank:tankArt,mech:mechArt,boat:boatArt,ship:shipArt,plane:planeArt,jet:jetArt};
-function rideFrame(k,e,color,dir,f){const [w,h]=RCELL[k],d=new Dot(w,h);RIDEFN[k](d,e,kRamp(color),f);const c=d.canvas(.4);return dir<0?flipX(c):c}
+function rideFrame(k,e,color,dir,f){const [w,h]=RCELL[k],d=new Dot(w,h);RIDEFN[k](d,e,kRamp(color),f);const c=ink(d.canvas(.2));return dir<0?flipX(c):c}
 const rideSheet=(k,e,color,dir,li,f)=>sheet(`r${k}${e}${color}${dir}`,RCELL[k][0],RCELL[k][1],li,f,q=>rideFrame(k,e,color,dir,q));

@@ -46,9 +46,9 @@ function dragon(g,f){g.translate(256,372);g.scale(.9,.9);g.translate(-248,-372);
  wing(286,by-40,1,3.7)}
 
 // สัตว์: วาดต้นฉบับละเอียดแล้วลดเป็น 32 พิกเซลต่อช่อง
-function beastFrame(t,dir,f){const [w,h]=UD[t],c=mk(w,h),g=rd(c);if(dir<0){g.translate(w,0);g.scale(-1,1);LX=1}[sheep,wolf,0,dragon][t-4](g,f);LX=-1;const o=reduce(finish(c,{line:.5,grain:4}));c.width=0;return o}
+function beastFrame(t,dir,f){const [w,h]=UD[t],c=mk(w,h),g=rd(c);if(dir<0){g.translate(w,0);g.scale(-1,1);LX=1}[sheep,wolf,0,dragon][t-4](g,f);LX=-1;const o=ink(reduce(finish(c,{line:.5,grain:4})));c.width=0;return o}
 const flipX=c=>{const o=mk(c.width,c.height),g=rd(o);g.translate(c.width,0);g.scale(-1,1);g.drawImage(c,0,0);c.width=0;return o};
-function manFrame(t,look,color,e,sx,dir,f){const hz=look=='horse',[w,h]=hz?HCELL:PCELL,d=new Dot(w,h);(hz?rider:person)(d,{t,e,sx,k:look,C:t==6?'cloth':kRamp(color)},f);const c=d.canvas(.42);return dir<0?flipX(c):c}
+function manFrame(t,look,color,e,sx,dir,f){const hz=look=='horse',[w,h]=hz?HCELL:PCELL,d=new Dot(w,h);(hz?rider:person)(d,{t,e,sx,k:look,C:t==6?'cloth':kRamp(color)},f);const c=ink(d.canvas(.2));return dir<0?flipX(c):c}
 
 // ---------- แคชชุดภาพ: 9 เฟรมต่อชุด สร้างเมื่อเห็นบนจอครั้งแรก ----------
 const SHEETS=new Map;let sheetBytes=0,sheetT=0;

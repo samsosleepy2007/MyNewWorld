@@ -104,7 +104,7 @@ function tabSave(B){const msg=el('p','บันทึกอยู่ในเบ
   w.append(t,btn('บันทึก',()=>{const s=readSlot(n);s?ask('บันทึกทับ?',`ช่อง ${n} มี "${s.wname}" ปีที่ ${1+(s.tick/60|0)} อยู่แล้ว ของเดิมจะหายไป`,'บันทึกทับ',put):put()}),lo);fill();B.append(w)}}
 const seg=(L,cur,f)=>{const d=el('div',null,'seg');for(const [n,v] of L){const b=btn(n,()=>{[...d.children].forEach(e=>e.setAttribute('aria-pressed',e==b));f(v)});b.setAttribute('aria-pressed',v===cur);d.append(b)}return d};
 const QTXT={eco:'ลดความละเอียดจอและเอฟเฟกต์ ประหยัดแบต',normal:'จอคมปานกลาง เหมาะกับมือถือทั่วไป',high:'คมชัดที่สุด เอฟเฟกต์เต็ม สำหรับเครื่องแรง'};
-function tabSet(B){const q=el('p',QTXT[ql]);B.append(el('h3','คุณภาพภาพ'),seg(Object.entries(QUAL).map(([k,v])=>[v.n,k]),ql,k=>{q.textContent=QTXT[k];chooseQuality(k)}),q,el('h3','ลดคุณภาพเองเมื่อภาพกระตุก'),seg([['เปิด',true],['ปิด',false]],SET.auto,v=>{SET.auto=v;keepSet()}),el('h3','เสียง'),seg([['เปิด',false],['ปิด',true]],mute,v=>{SET.mute=mute=v;keepSet()}),el('h3','ตัวเลข FPS'),seg([['แสดง',true],['ซ่อน',false]],SET.fps,v=>{SET.fps=v;$('fps').hidden=!v;keepSet()}))}
+function tabSet(B){const q=el('p',QTXT[ql]);B.append(el('h3','คุณภาพภาพ'),seg(Object.entries(QUAL).map(([k,v])=>[v.n,k]),ql,k=>{q.textContent=QTXT[k];chooseQuality(k)}),q,el('h3','ลดคุณภาพเองเมื่อภาพกระตุก'),seg([['เปิด',true],['ปิด',false]],SET.auto,v=>{SET.auto=v;keepSet()}),el('h3','กลางวันและกลางคืน'),seg([['เปิด',true],['กลางวันตลอด',false]],SET.day,v=>{SET.day=v;keepSet()}),el('h3','เสียง'),seg([['เปิด',false],['ปิด',true]],mute,v=>{SET.mute=mute=v;keepSet()}),el('h3','ตัวเลข FPS'),seg([['แสดง',true],['ซ่อน',false]],SET.fps,v=>{SET.fps=v;$('fps').hidden=!v;keepSet()}))}
 function tabHow(B){const L=(t,a,c)=>{const u=el('ol',null,'how'+(c||''));a.forEach(s=>u.append(el('li',s)));B.append(...(t?[el('h3',t)]:[]),u)};B.append(btn('เปิดคำแนะนำ 3 ขั้นอีกครั้ง',()=>{closeDlg();tutStart()}));
  L('เริ่มเล่น',['แตะหมวดด้านล่าง แล้วเลือกเครื่องมือ','แตะหรือลากบนแผนที่เพื่อใช้','แตะ "ยกเลิก" หรือ "สำรวจ" เพื่อกลับไปเลื่อนแผนที่']);
  L('เลื่อนและซูม',['ลากนิ้วเดียวในโหมดสำรวจเพื่อเลื่อน','ใช้สองนิ้วเลื่อนและซูมได้ทุกเมื่อ แม้ถือเครื่องมืออยู่','แตะคนหรือเมืองเพื่อดูข้อมูล กด "ติดตาม" ให้กล้องตามไป']);
@@ -121,7 +121,7 @@ function tutEnd(){tutI=-1;$('tut').hidden=$('ring').hidden=true;try{localStorage
 function place(){if(tutI<0)return;const r=TUT[tutI][2]().getBoundingClientRect(),s=$('ring').style;s.left=r.left-3+'px';s.top=r.top-3+'px';s.width=r.width+6+'px';s.height=r.height+6+'px'}
 $('tskip').onclick=tutEnd;$('tnext').onclick=tutNext;addEventListener('resize',()=>{place();skinAll()});
 // ---------- ตั้งค่าและคุณภาพ ----------
-const SET={q:'normal',auto:true,mute:false,fps:false};try{Object.assign(SET,JSON.parse(localStorage.getItem(LS+'settings'))||{})}catch{}if(!QUAL[SET.q])SET.q='normal';
+const SET={q:'normal',auto:true,mute:false,fps:false,day:true};try{Object.assign(SET,JSON.parse(localStorage.getItem(LS+'settings'))||{})}catch{}if(!QUAL[SET.q])SET.q='normal';
 const keepSet=()=>{try{localStorage.setItem(LS+'settings',JSON.stringify(SET))}catch{}};
 const LOADTXT=[[.3,'กำลังปูพื้นดินและผืนน้ำ'],[.72,'กำลังปลูกป่าและก่อหมู่บ้าน'],[.96,'กำลังก่อไฟและเรียกเมฆ'],[2,'กำลังขัดเงาภาพ']];
 function progress(f,s){const b=$('lb');b.firstElementChild.style.width=f*100+'%';b.setAttribute('aria-valuenow',f*100|0);$('lt').textContent=(s||LOADTXT.find(q=>f<q[0])[1])+' '+(f*100|0)+'%'}

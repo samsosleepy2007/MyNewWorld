@@ -47,12 +47,12 @@ function person(d,o,f){const {t,e,sx,k}=o,C=o.C||'cloth',S=skinOf[t],kid=k=='kid
  // หัว
  const hr=zom?['ash',1]:HAIR[t],old=k=='sci'&&e<4&&!sx,hc=old?['bone',6]:hr;
  if(!zom&&(sx||t==2)&&!(sol&&e==6))d.r(hx-1,hy+2,3,sx||t==2?hh+2:4,hc[0],hc[1]-1);
- d.b(hx,hy,hw,hh,S,5);d.p(hx,hy,S,3);d.p(hx+hw-1,hy+hh-1,S,3);
+ d.r(hx,hy,hw,hh-1,S,5);d.r(hx+1,hy+hh-1,hw-2,1,S,4);d.r(hx+hw-1,hy+2,1,hh-4,S,4);d.r(hx+2,hy+3,2,3,S,4);
  // ผม
- d.r(hx,hy-1,hw-1,3,hc[0],hc[1]+1);d.r(hx,hy-1,hw-1,1,hc[0],hc[1]+2);d.r(hx,hy+1,3,t==1?2:5,hc[0],hc[1]);d.r(hx+hw-3,hy+1,2,1,hc[0],hc[1]);if(sx&&!sol&&!zom&&e>0)d.p(hx+1,hy+1,C,6);
+ d.r(hx,hy-1,hw,3,hc[0],hc[1]+1);d.r(hx+1,hy-2,hw-3,1,hc[0],hc[1]+1);d.r(hx+2,hy-1,3,1,hc[0],hc[1]+3);d.r(hx+hw-2,hy,2,2,hc[0],hc[1]);d.r(hx,hy+1,3,t==1?2:5,hc[0],hc[1]);d.r(hx+hw-3,hy+1,2,1,hc[0],hc[1]);if(sx&&!sol&&!zom&&e>0)d.p(hx+1,hy+1,C,6);
  if(e==0&&!zom&&!sol){d.p(hx+1,hy-2,hc[0],hc[1]);d.p(hx+4,hy-2,hc[0],hc[1]+1);if(sx)d.l(hx+3,hy-3,hx+7,hy-2,'bone',7)}
  // ตา ปาก
- const ex=hx+hw-5,ey=hy+3+(kid?0:0);if(zom){d.r(ex,ey,2,2,'ash',0);d.r(ex+3,ey,2,2,'ash',0);d.p(ex+1,ey+1,'lava',5);d.p(ex+4,ey+1,'lava',5);d.r(ex+1,ey+3,3,1,'red',1)}else{d.r(ex+1,ey,1,2,'ash',0);d.r(ex+3,ey,1,2,'ash',0);d.p(ex,ey,'bone',7);d.p(ex+2,ey,'bone',7);d.p(ex+2,ey+3,S,2);if(kid)d.p(ex,ey+2,'red',5)}
+ const ex=hx+hw-5,ey=hy+3+(kid?0:0);if(zom){d.r(ex,ey,2,2,'ash',0);d.r(ex+3,ey,2,2,'ash',0);d.p(ex+1,ey+1,'lava',5);d.p(ex+4,ey+1,'lava',5);d.r(ex+1,ey+3,3,1,'red',1)}else{d.r(ex+1,ey,1,2,'ash',0);d.r(ex+3,ey,1,2,'ash',0);if(t!=1)d.p(ex,ey+2,'red',5)}
  if(t==1){d.p(ex+1,ey+2,'bone',7);d.p(ex+4,ey+2,'bone',7);d.r(ex+1,ey+3,3,1,S,2);d.p(hx-1,hy+3,S,4);d.p(hx-2,hy+2,S,3);if(!(sol&&e>0))d.r(hx+3,hy-4,2,3,'ash',1)}
  if(t==2){d.p(hx,hy+4,S,5);d.p(hx-1,hy+3,S,5);d.p(hx-2,hy+2,S,4);d.p(hx-3,hy+1,S,4)}
  if(t==3&&!kid&&!sx){d.r(ex-1,ey+2,6,2,'lava',4);d.r(ex-1,ey+4,6,4,'lava',3);d.r(ex,ey+8,4,1,'lava',2);d.p(ex+2,ey+2,'red',2);d.p(ex+1,ey+6,'gold',5)}

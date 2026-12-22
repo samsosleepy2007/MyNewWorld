@@ -22,15 +22,15 @@ function makeTex(t,va){const v=new Float32Array(AS*AS),r=new Uint8Array(AS*AS),s
  const stone=(R,x,y,rx,ry,ramp)=>{for(let b=-ry-1;b<=ry+2;b++)for(let a=-rx-1;a<=rx+2;a++){const e=(a/rx)**2+(b/ry)**2;if(e<=1)dot(x+a,y+b,clamp(.52-(a/rx+b/ry*1.3)*.2+(hash((a+40)*90+b,7)-.5)*.1,.1,.95),ramp);else if(((a-2)/rx)**2+((b-2)/ry)**2<=1){const i=W8(Math.round(x+a),Math.round(y+b));v[i]*=.62}}};
  // เส้นคลื่น: ยอดสว่าง ท้องมืด
  const wave=(R,x,y,w,hi,lo)=>{const h=2+R()*3;for(let a=-w;a<=w;a++){const f=a/w,Y=y+f*f*h+Math.sin(a*.35)*.8,k=1-f*f;if(k<.12)continue;dot(x+a,Y,hi*(.65+.35*k));if(k>.4)dot(x+a,Y+1,hi*.82);if(k>.25){dot(x+a,Y+2+k,lo);dot(x+a,Y+3+k,lo+.04)}}};
- if(t==DEEP){base('deep',.4,.16,.1,.03);scatter(s,va,5,26,(R,x,y,e)=>{if(!e&&R()<.8)wave(R,x,y,8+R()*13,.66,.24)});scatter(s+5,va,8,14,(R,x,y,e)=>{if(!e&&R()<.35)wave(R,x,y,4+R()*4,.55,.3)})}
- if(t==WATER){base('water',.46,.12,.07,.03);const c=voro(s,va,5,30);for(let i=0;i<AS*AS;i++){const e=c.f2[i]-c.f1[i]+(n16[i]-.5)*5;v[i]+=Math.exp(-Math.abs(e)/2.6)*.09}scatter(s+3,va,5,26,(R,x,y,e)=>{if(!e&&R()<.6)wave(R,x,y,6+R()*10,.8,.36)})}
- if(t==SAND){base('sand',.6,.14,.09,.05);for(let y=0,i=0;y<AS;y++)for(let x=0;x<AS;x++,i++){const p=Math.sin(6.2832*(7*y/AS+x/AS+(n4[i]-.5)*1.7+(q4[i]-.5)*win(x,y)*.9)),k=sm(.35,.75,n8[i]*.6+q8[i]*.4);v[i]+=(p>0?p*.07:p*.055)*k+(hash(i,va*3+5)-.5)*.045}
+ if(t==DEEP){base('deep',.4,.08,.05,0);scatter(s,va,5,26,(R,x,y,e)=>{if(!e&&R()<.8)wave(R,x,y,8+R()*13,.66,.24)});scatter(s+5,va,8,14,(R,x,y,e)=>{if(!e&&R()<.35)wave(R,x,y,4+R()*4,.55,.3)})}
+ if(t==WATER){base('water',.44,.08,.05,0);scatter(s+3,va,5,26,(R,x,y,e)=>{if(!e&&R()<.6)wave(R,x,y,6+R()*10,.8,.36)})}
+ if(t==SAND){base('sand',.62,.14,.07,.01);for(let y=0,i=0;y<AS;y++)for(let x=0;x<AS;x++,i++){const p=Math.sin(6.2832*(7*y/AS+x/AS+(n4[i]-.5)*1.7+(q4[i]-.5)*win(x,y)*.9)),k=sm(.35,.75,n8[i]*.6+q8[i]*.4);v[i]+=(p>0?p*.07:p*.055)*k+(hash(i,va*3+5)-.5)*.045}
   scatter(s,va,9,14,(R,x,y,e)=>{const k=R();if(e)return;if(k<.2){dot(x,y,.92);dot(x+1,y+1,.3)}else if(k<.32)stone(R,x,y,2+R()*1.5,1.6,'cliff')})}
- if(t==GRASS){base('grass',.44,.2,.16,.06);
-  scatter(s,va,17,16,(R,x,y)=>{const b=.3+R()*.12,l=7+R()*8;blade(x,y+l*.4,l,(R()-.5)*8,b,b+.32+R()*.12)});
+ if(t==GRASS){base('grass',.47,.17,.09,.01);
+  scatter(s,va,17,16,(R,x,y)=>{if(R()>.34)return;const b=.36+R()*.08,l=8+R()*7;blade(x,y+l*.4,l,(R()-.5)*8,b,b+.24+R()*.08)});
   scatter(s+1,va,7,18,(R,x,y,e)=>{if(!e&&R()<.55)for(let q=0;q<6;q++)blade(x+(q-2.5)*2.4+R(),y+5+R()*2,9+R()*8-Math.abs(q-2.5)*1.6,(q-2.5)*2.6,.26,.7+R()*.14)});
   scatter(s+2,va,8,8,(R,x,y)=>{if(R()<.16){dot(x,y,.35,'cliff');dot(x+1,y,.5,'cliff');dot(x,y+1,.2,'cliff')}})}
- if(t==HILL){base('hill',.5,.22,.16,.06);for(let y=0,i=0;y<AS;y++)for(let x=0;x<AS;x++,i++){const w=win(x,y),h=(n4[i]*(1-w)+q4[i]*w)*5.5+n16[i]*.35,f=h-Math.floor(h);if(f<.1)v[i]-=.17;else if(f<.2)v[i]+=.1}
+ if(t==HILL){base('hill',.5,.22,.1,.02);for(let y=0,i=0;y<AS;y++)for(let x=0;x<AS;x++,i++){const w=win(x,y),h=(n4[i]*(1-w)+q4[i]*w)*5.5+n16[i]*.35,f=h-Math.floor(h);if(f<.1)v[i]-=.17;else if(f<.2)v[i]+=.1}
   scatter(s,va,7,16,(R,x,y,e)=>{if(!e&&R()<.3)stone(R,x,y,4+R()*6,3+R()*3.5,R()<.6?'cliff':'rock')});
   scatter(s+1,va,11,14,(R,x,y)=>{if(R()<.55){const b=.34+R()*.1;for(let q=0;q<4;q++)blade(x+q*2,y+4,6+R()*7,(q-1.5)*3,b,b+.36,R()<.35?'grass':0)}})}
  if(t==MOUNT){base('rock',.42,.1,.1,.06);const c=voro(s,va,5,30);for(let i=0;i<AS*AS;i++){const e=c.f2[i]-c.f1[i];v[i]+=(c.id[i]-.5)*.2+clamp(c.ex[i]/60,-.16,.16);if(e<2.2+n16[i]*1.6)v[i]=.12+e*.03;else if(e<5&&c.ex[i]>0)v[i]+=.13}
@@ -90,8 +90,8 @@ function*groundTasks(){
 
 // ---------- เส้นอาณาเขต: หน้ากากสีขาว ย้อมเป็นสีอาณาจักรเมื่อต้องใช้ ----------
 const BORD={},TINT=new Map;
-function bordTile(m,F){const p=new ImageData(AS,AS);for(let y=0,i=0;y<AS;y++)for(let x=0;x<AS;x++,i++){const d=F[(y+DY)*DW+x+DX];if(d<=1)continue;const a=d<7?.92:d<9?.55:d<34?.3-(d-9)/25*.17:.13,j=i*4;p.data[j]=p.data[j+1]=p.data[j+2]=d<3?200:255;p.data[j+3]=a*255}const c=mk(AS,AS);c.getContext('2d').putImageData(p,0,0);put('b'+m,c)}
-function tintSheet(color,li){const k=color+li;let s=TINT.get(k);if(s){TINT.delete(k);TINT.set(k,s);return s}const z=AS>>li;s=mk(z*4,z*4);const g=s.getContext('2d');for(let m=1;m<15;m++){const b=SP['b'+m],q=1<<li;g.drawImage(pages[b.p][li],b.x/q,b.y/q,z,z,(m&3)*z,(m>>2)*z,z,z)}if(li>2)for(let q=0;q<(li>3?3:1);q++)g.drawImage(s,0,0);g.globalAlpha=[.13,.13,.13,.2,.38][li];g.fillStyle='#fff';g.fillRect(3*z,3*z,z,z);g.globalAlpha=1;g.globalCompositeOperation='source-atop';g.globalAlpha=.9;g.fillStyle=color;g.fillRect(0,0,z*4,z*4);TINT.set(k,s);
+function bordTile(m,F){const p=new ImageData(AS,AS);for(let y=0,i=0;y<AS;y++)for(let x=0;x<AS;x++,i++){const d=F[(y+DY)*DW+x+DX];if(d<=1)continue;const a=d<7?.92:d<9?.55:d<34?.34-(d-9)/25*.29:.05,j=i*4;p.data[j]=p.data[j+1]=p.data[j+2]=d<3?200:255;p.data[j+3]=a*255}const c=mk(AS,AS);c.getContext('2d').putImageData(p,0,0);put('b'+m,c)}
+function tintSheet(color,li){const k=color+li;let s=TINT.get(k);if(s){TINT.delete(k);TINT.set(k,s);return s}const z=AS>>li;s=mk(z*4,z*4);const g=s.getContext('2d');for(let m=1;m<15;m++){const b=SP['b'+m],q=1<<li;g.drawImage(pages[b.p][li],b.x/q,b.y/q,z,z,(m&3)*z,(m>>2)*z,z,z)}if(li>2)for(let q=0;q<(li>3?3:1);q++)g.drawImage(s,0,0);g.globalAlpha=[.05,.05,.05,.12,.34][li];g.fillStyle='#fff';g.fillRect(3*z,3*z,z,z);g.globalAlpha=1;g.globalCompositeOperation='source-atop';g.globalAlpha=.9;g.fillStyle=color;g.fillRect(0,0,z*4,z*4);TINT.set(k,s);
  let sum=0;for(const q of TINT.values())sum+=q.width*q.height*4;for(const [kk,q] of TINT){if(sum<=6e6||kk==k)break;sum-=q.width*q.height*4;q.width=q.height=0;TINT.delete(kk)}return s}
 const tintBytes=()=>{let s=0;for(const q of TINT.values())s+=q.width*q.height*4;return s};
 

@@ -26,10 +26,10 @@ function clump(p,S,ramp,seed,{leaf=5,b=.44,rag=7,snow=0,fruit=null}={}){const n=
 function trunk(g,x,y0,y1,w,ramp='wood',lean=0){shape(g,[[x-w*.85,y1+2],[x-w*.42+lean,y0,x-w*.4,y1-w*1.2],[x+w*.42+lean,y0],[x+w*.95,y1+1,x+w*.45,y1-w*1.2],[x+w*.3,y1-2],[x,y1+4],[x-w*.3,y1-1]],ramp,3.2,1.6);const r=mul(x*7+y1);for(let i=0;i<9;i++){const a=(r()-.5)*w*.8,b=y0+r()*(y1-y0);line(g,[[x+a+lean*.5,b],[x+a+(r()-.5)*2,b+6+r()*8]],1.4,col(ramp,r()<.5?1:4.6))}}
 function overlayC(a,b){rd(a).drawImage(b,0,0);b.width=0;return a}
 function treeArt(k){const c=mk(192,224),g=rd(c),p=new Pix(192,224),R=mul(50+k);
- if(k==0){trunk(g,96,120,204,17);line(g,[[96,150],[70,120]],8,col('wood',3));line(g,[[98,146],[122,118]],7,col('wood',2.3));clump(p,[[96,62,40,6],[62,84,34],[130,86,33],[78,112,30,6],[116,114,30,6],[96,92,38,14],[50,106,20],[143,108,19]],'leaf',11,{b:.46})}
- if(k==1){trunk(g,96,130,204,14,'wood',3);clump(p,[[98,42,28,4],[82,68,30],[116,70,30],[96,94,36,8],[74,112,24,6],[120,114,25,4],[97,124,24,10]],'leaf',23,{b:.4})}
- if(k==2){trunk(g,92,128,204,18);line(g,[[92,158],[54,126]],9,col('wood',3));line(g,[[94,156],[140,122]],9,col('wood',2.2));clump(p,[[56,88,34,4],[40,110,24],[78,72,32,2],[112,66,34],[142,88,32],[126,110,30,8],[84,108,34,12],[160,108,18],[58,120,24,8]],'grass',37,{b:.5,leaf:6})}
- if(k==3){trunk(g,96,126,204,15);clump(p,[[96,64,36,4],[66,82,30],[126,82,31],[96,100,36,10],[70,112,24,4],[122,112,25,6]],'leaf',41,{b:.52,fruit:['red',17,4]})}
+ if(k==0){trunk(g,96,120,204,17);line(g,[[96,150],[70,120]],8,col('wood',3));line(g,[[98,146],[122,118]],7,col('wood',2.3));clump(p,[[96,62,40,6],[62,84,34],[130,86,33],[78,112,30,6],[116,114,30,6],[96,92,38,14],[50,106,20],[143,108,19]],'leaf',11,{leaf:8,b:0.53})}
+ if(k==1){trunk(g,96,130,204,14,'wood',3);clump(p,[[98,42,28,4],[82,68,30],[116,70,30],[96,94,36,8],[74,112,24,6],[120,114,25,4],[97,124,24,10]],'leaf',23,{leaf:8,b:0.47})}
+ if(k==2){trunk(g,92,128,204,18);line(g,[[92,158],[54,126]],9,col('wood',3));line(g,[[94,156],[140,122]],9,col('wood',2.2));clump(p,[[56,88,34,4],[40,110,24],[78,72,32,2],[112,66,34],[142,88,32],[126,110,30,8],[84,108,34,12],[160,108,18],[58,120,24,8]],'grass',37,{leaf:8,b:0.57,leaf:6})}
+ if(k==3){trunk(g,96,126,204,15);clump(p,[[96,64,36,4],[66,82,30],[126,82,31],[96,100,36,10],[70,112,24,4],[122,112,25,6]],'leaf',41,{leaf:8,b:0.59,fruit:['red',17,4]})}
  return finish(overlayC(c,p.canvas()),{grain:4,line:.4})}
 function pineArt(k,snow){const c=mk(176,240),g=rd(c),p=new Pix(176,240),one=(cx,by,ht,hw,tiers,sd)=>{const n=vn(sd),m=vn(sd+3),ty=by-ht;for(let q=0;q<tiers;q++){const a=ty+ht*.86*(q/tiers)*.94,h=ht*.86*(1.55/tiers),w=hw*Math.pow((q+1.1)/(tiers+.1),.85);
    for(let y=0;y<h+10;y++){const f=y/h,ww=w*Math.pow(Math.min(f,1),.8);for(let x=-ww-3|0;x<=ww+3;x++){const e=Math.abs(x)/w,dr=e*e*9+(n(x/3.6+q*9,q)-.5)*13,edge=ww+(m(q*5+3,y/2.6)-.5)*7;if(Math.abs(x)>edge||y>h-6+dr)continue;
@@ -113,7 +113,7 @@ function houseArt(r,k){const c=mk(HW,HH),g=rd(c);HOUSEFN[r](g,k);return finish(c
 
 function ruinArt(k){const c=mk(160,144),g=rd(c),R=mul(k+70),y=118;blocks(g,k==1?[[26,y],[26,76],[38,82],[46,60],[60,72],[66,96],[78,100],[80,y]]:[[22,y],[22,58],[32,66],[40,50],[52,78],[62,84],[64,y]],'rock',3.4,10,15,k+1);blocks(g,k==2?[[96,y],[98,92],[108,98],[118,70],[132,80],[136,y]]:[[104,y],[106,84],[116,90],[124,70],[136,76],[138,y]],'rock',2.8,10,15,k+5);
  limb(g,50,112,108,72+k*8,9,6,'ash',2,1.4);limb(g,72,118,122,104,8,7,'wood',1.8,1.2);limb(g,40,122,82,96,7,5,'ash',2.4,1.4);for(let q=0;q<16;q++){const r=3+R()*6;ball(g,24+R()*112,104+R()*24,r,r*.75,R()<.7?'rock':'ash',3.6,1.8)}for(let q=0;q<4;q++)line(g,[[50+R()*60,100+R()*18],[54+R()*60,104+R()*16]],1.6,col('lava',3));return finish(c,{line:.5})}
-function farmArt(st,k){const c=mk(128,144),g=rd(c),R=mul(st*7+k+300),O=16,P=[[9,O+12],[118,O+9,60,O+3],[121,O+116,126,O+60],[8,O+119,60,O+126],[9,O+12,2,O+60]];shape(g,P,'wood',3.4,.7);
+function farmArt(st,k){const c=mk(128,144),g=rd(c),R=mul(st*7+k+300),O=16,P=[[14,O+16],[60,O+10,36,O+6],[113,O+15,90,O+15],[117,O+62,122,O+38],[112,O+111,113,O+90],[62,O+117,90,O+121],[13,O+112,36,O+112],[10,O+60,5,O+90],[14,O+16,14,O+36]];shape(g,P,'wood',3.4,.7);
  clipTo(g,P,()=>{for(let r=0;r<6;r++){const y=O+18+r*18;line(g,[[2,y+7],[64,y+8,30,y+5+R()*4],[126,y+7,96,y+10]],7,col('wood',2));line(g,[[2,y],[64,y+1,30,y-2+R()*3],[126,y,96,y+3]],6,col('wood',4.6))}for(let q=0;q<40;q++){g.fillStyle=col('wood',1+R()*5);g.fillRect(R()*128,O+R()*128,2,2)}});
  for(let r=0;r<6;r++)for(let q=0;q<(st?13:9);q++){const x=13+q*(st?8.4:12.4)+R()*4,y=O+21+r*18+R()*3;if(st==0){for(const a of [-1,1]){g.fillStyle=col('grass',5.4-a*.7);g.beginPath();g.ellipse(x+a*3,y-3,4,2.2,a*-.6,0,7);g.fill()}}
   else if(st==1){for(let a=-1;a<=1;a++)line(g,[[x,y+1],[x+a*4,y-15-R()*4,x+a,y-8]],2.4,col('grass',4.4+a*-.9+R()))}
@@ -121,7 +121,7 @@ function farmArt(st,k){const c=mk(128,144),g=rd(c),R=mul(st*7+k+300),O=16,P=[[9,
  if(k==1){for(let q=0;q<3;q++)limb(g,12+q*50,O+122,12+q*50,O+104,6,5,'wood',4,1.3);line(g,[[8,O+110],[118,O+109]],3.6,col('wood',5));line(g,[[8,O+116],[118,O+116]],3.6,col('wood',3.6))}
  return finish(c,{line:.28,grain:5})}
 
-const put2=(name,c,ax,ay,shadow)=>{if(shadow){const s=shadowOf(c,ax,ay,shadow[0],shadow[1],shadow[2]);put(name+'_s',s.c,s.ax,s.ay)}put(name,c,ax,ay)};
+const put2=(name,c,ax,ay,shadow)=>{if(shadow){const s=shadowOf(c,ax,ay,shadow[0],shadow[1],shadow[2]);put(name+'_s',s.c,s.ax,s.ay)}if(!/^[hc]\d/.test(name))return put(name,c,ax,ay);const o=reduce(c),l=lampsOf(o);c.width=0;if(l)put32(name+'_l',l,ax/PK,ay/PK);put32(name,lit(o,ay/PK|0),ax/PK,ay/PK)};
 const DEC={flower:4,tuft:3,bush:2,rock:3,shell:3,pebble:2,drift:2,stump:3,weed:1};
 function*objectTasks(){
  for(let k=0;k<4;k++){put2('t'+k,treeArt(k),96,202,[.38,.3,.36]);yield;put2('p'+k,pineArt(k,0),88,220,[.34,.28,.36]);yield;put('ps'+k,pineArt(k,1),88,220);yield}
