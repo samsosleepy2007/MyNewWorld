@@ -60,7 +60,7 @@ button:disabled{opacity:.5;cursor:default}
 .pick b{display:block;font-weight:500;font-size:15px;line-height:1.45;color:#ffd9a8}.pick span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.45}
 #sz{display:flex;align-items:center;gap:4px;margin-top:3px;padding-left:4px}#sz span{flex:0 0 auto;margin-right:auto}#sz button{flex:0 1 84px;display:flex;align-items:center;justify-content:center;gap:2px}#sz .ic{width:20px;height:20px}
 
-.flip{grid-area:1/5/span 4/auto;height:auto!important;margin:0;gap:4px}#tray .flip:nth-of-type(n){border-image-source:var(--b2)}.flip .ic{width:32px;height:32px}
+.flip{grid-area:1/var(--fc,5)/span 4/auto;height:auto!important;margin:0;gap:4px}#tray .flip:nth-of-type(n){border-image-source:var(--b2)}.flip .ic{width:32px;height:32px}
 #szc{flex:none;width:46px;padding:0}#szc .ic{width:26px;height:26px;margin:auto}
 #era{display:flex;gap:0;margin-top:3px}#era button{flex:1 1 auto;padding:0;border-width:5px 2px 7px;letter-spacing:-.4px;white-space:nowrap}
 
@@ -126,3 +126,4 @@ button.big,.seg button:nth-of-type(n),#dtabs button:nth-of-type(n),#ask button:n
 @media (min-width:1000px) and (max-width:1390px) and (min-height:521px){#top{margin:0;max-width:none;flex-wrap:wrap;gap:0 12px}#news{top:140px}#fps{top:140px}}
 .kbd{display:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.cab{padding:8px 0;border-bottom:1px solid #48423b}.cab b{font-weight:500}.cab p{margin:2px 0}.cab small{display:block;font-size:14px;color:var(--dim)}

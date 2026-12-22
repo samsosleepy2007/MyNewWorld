@@ -70,6 +70,8 @@ function person(d,o,f){const {t,e,sx,k}=o,C=o.C||'cloth',S=skinOf[t],kid=k=='kid
   else if(k=='chief'){if(e==0){for(let q=0;q<5;q++){d.l(hx+q*2-1,hy-1,hx+q*2-2,hy-5+Math.abs(q-2),q&1?C:'bone',q&1?5:7)}d.r(hx-1,hy,hw+1,1,'red',3)}else if(e<4){d.r(hx-1,hy-1,hw+1,2,'gold',5);for(const q of [0,3,6,8])if(q<hw)d.r(hx+q-1,hy-3,1,2,'gold',6);d.p(hx+3,hy-1,'red',5);if(e>2)d.r(hx+2,hy-4,3,2,'red',3)}else if(e==4){d.r(hx-2,hy,hw+3,1,'ash',1);d.b(hx,hy-6,hw-1,6,'ash',2);d.r(hx,hy-2,hw-1,1,C,5)}else if(e==6){d.r(hx-1,hy-1,hw+1,1,'gold',6);d.p(hx+4,hy-3,'teal',7);d.p(hx+4,hy-2,'gold',6)}}
   else if(k=='vice'){if(e<4){d.r(hx-1,hy,hw+1,1,e?'gold':'bone',5);d.p(hx+hw-3,hy-1,C,6)}else if(e==4){d.r(hx-2,hy,hw+3,1,'wood',2);d.b(hx,hy-4,hw-1,4,'wood',3)}}
   else if(k=='farm'&&e>0&&e<6){brim('gold',e==5?C&&4:5,hw-2,3,2);d.r(hx,hy-1,hw,1,C,4)}
+  else if(k=='herd'&&e<6){if(e)brim('honey',4,hw-2,3,2);d.r(hx,hy-1,hw,1,'red',4)}
+  else if(k=='fish'){d.r(hx-1,hy-2,hw+1,2,e<4?C:'teal',4);d.r(hx,hy-3,hw-1,1,e<4?C:'teal',5);d.r(hx-2,hy,hw+4,1,e<4?C:'teal',2)}
   else if(k=='mine'&&e>1){hm(e>3?'gold':'iron',e>3?5:3);d.p(hx+hw-2,hy-1,'gold',7)}
   else if(k=='craft'&&e>3){hm(e==6?'snow':'lava',e==6?6:5)}
   else if(k=='wood'&&e>1&&e<6){d.r(hx-1,hy-2,hw,2,'red',3);d.p(hx+hw-1,hy-1,'red',2)}
@@ -77,7 +79,7 @@ function person(d,o,f){const {t,e,sx,k}=o,C=o.C||'cloth',S=skinOf[t],kid=k=='kid
   else if(k=='teach'&&e>1&&e<4){d.r(hx-1,hy-2,hw+1,2,'ash',2);d.r(hx-2,hy-3,hw+3,1,'ash',3);d.p(hx-2,hy-2,'gold',5);d.p(hx-2,hy-1,'gold',5)}
   else if(k=='sci'&&e>1&&e<4){for(let q=0;q<5;q++)d.r(hx+1+(q>>1),hy-1-q,Math.max(1,hw-3-q),1,'deep',3);d.p(hx+3,hy-3,'gold',6)}
   if((k=='sci'&&e>3||k=='teach'&&e>3)&&t!=6){d.r(ex,ey,5,1,'iron',2);d.p(ex+1,ey+1,'teal',7);d.p(ex+3,ey+1,'teal',7)}
-  if(t==3&&!sol&&k!='chief'&&(k=='farm'||k=='vice'?e==0:k=='trade'?e==0:k!='sci'&&k!='teach'&&k!='mine'&&k!='craft'&&k!='wood'))hm('iron',3)}
+  if(t==3&&!sol&&k!='chief'&&(k=='farm'||k=='vice'?e==0:k=='trade'?e==0:k!='sci'&&k!='teach'&&k!='mine'&&k!='craft'&&k!='wood'&&k!='herd'&&k!='fish'))hm('iron',3)}
  // แขนหน้าและของในมือ
  const sh=[x1-1,by+2],gun=GUNS[k],H=zom?[x1+4+(f&1),by+2+(act==2?2:0)]:gun||k=='bow'?[x1+2,by+4]:act?[[x1-1,by-3],[x1+4,by+3],[x1+2,by+5]][act-1]:[x1+(walkF?(la>0?-2:2):0),by+bh-3];
  const X=H[0],Y=H[1],st=act;if(!kid&&!zom)held(d,k,e,X,Y,st,C,cx,by);
@@ -99,6 +101,8 @@ function held(d,k,e,X,Y,st,C,cx,by){
  if(k=='wood'){if(e>3&&st){d.b(X-1,Y-2,5,4,'lava',5);d.r(X+4,Y-1,8,2,'iron',5);return}const [a,b]=stick(8);d.b(a-1,b,4,3,...met);d.p(a+3,b+1,met[0],7);return}
  if(k=='mine'){if(e>3&&st){d.b(X-2,Y-2,6,4,'gold',4);d.l(X+4,Y,X+10,Y+3,'iron',5);return}const [a,b]=stick(8);d.l(a-3,b+1,a+3,b-1,...met);d.p(a-4,b+2,met[0],5);d.p(a+4,b,met[0],7);return}
  if(k=='farm'){if(e==0){if(!st)d.b(X-1,Y+1,5,4,'honey',4);else stick(6);return}if(e==6){d.b(X,Y-2,4,5,'snow',4);d.r(X+1,Y-1,2,2,'grass',6);return}const [a,b]=stick(11);if(e<3){d.r(a-1,b,4,1,...met);d.r(a+2,b+1,1,2,...met)}else for(const q of [-1,1,3])d.r(a+q-1,b-2,1,3,'iron',5);return}
+ if(k=='herd'){const [a,b]=stick(12,e==6?'snow':'wood',e==6?6:4);if(!st)for(const [x,y] of [[0,-1],[1,-2],[2,-2],[3,-1],[3,0]])d.p(a+x,b+y,e==6?'snow':'wood',5);return}
+ if(k=='fish'){if(!st){d.l(X-2,Y+4,X+5,Y-13,'honey',4);d.o(X-3,Y+4,2,2,'hide',4);return}const q=st==1?-8:0;d.l(X-2,Y+3,X+9+q,Y-8,'honey',5);d.l(X+9+q,Y-8,X+9+q,Y+5,'bone',7);d.r(X+8+q,Y+5,2,2,'red',5);return}
  if(k=='craft'){if(e==6){d.b(X-1,Y-1,4,3,'snow',4);d.r(X+3,Y,3,1,'teal',7);return}const [a,b]=stick(6);d.b(a-2,b-1,5,3,e==0?'rock':'iron',5);return}
  if(k=='trade'){if(e>3){d.b(X-2,Y+2,6,4,'wood',2);d.p(X,Y+1,'gold',5)}else{d.o(X+1,Y+3,2,2,'gold',4)}return}
  if(k=='teach'){d.b(X-1,Y-2,5,5,e>4?'iron':'red',e>4?2:3);d.r(X,Y-1,3,3,e>4?'teal':'bone',7);return}

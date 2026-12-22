@@ -18,7 +18,7 @@ const enemies=k=>[...V.values()].filter(o=>k.war[o.k]);
 function sink(r,s){r.hp=0;puff(r.x,r.y,'#5b524d',16,.2);puff(r.x,r.y,'#ff6a1f',10,.2);if(s)say(s,r.x,r.y)}
 function rideStep(){for(const r of rides){if(r.hp<=0)continue;const v=V.get(r.v),k=v&&K.get(v.k),S=RIDE[r.k].s;if(!v||!k){r.hp=0;continue}
   if(r.k=='boat'||r.k=='ship'){if(!wet(r.x,r.y)){sink(r);continue}   // น้ำใต้เรือถูกถม
-   if(r.k=='boat'){if(r.st=='trade'){const o=V.get(r.g),q=o&&!k.war[o.k]?sail(r,o,S):-1;if(q){if(q>0){v.au=(v.au||0)+4*EROUT[v.era];o.au=(o.au||0)+2;const n=k.need;if(n&&(o[n]||0)>30&&o.k!=v.k){o[n]-=6;v[n]=(v[n]||0)+6}}r.st='home'}}
+   if(r.k=='boat'){if(r.st=='trade'){const o=V.get(r.g),q=o&&!k.war[o.k]?sail(r,o,S):-1;if(q){if(q>0&&!k.met?.[o.k]&&o.k!=v.k)meet(k,K.get(o.k),'ทางเรือ');else if(q>0){v.au=(v.au||0)+4*EROUT[v.era];o.au=(o.au||0)+2;const n=k.need;if(n&&(o[n]||0)>30&&o.k!=v.k){o[n]-=6;v[n]=(v[n]||0)+6}}r.st='home'}}
      else if(r.st=='home'){if(sail(r,v,S)){v.food+=r.w?6*EROUT[v.era]:0;r.st='fish';r.w=0}}
      else{drift(r,S*.7);if(++r.w>420){const L=[...V.values()].filter(o=>o.id!=v.id&&!k.war[o.k]&&o.sites.some(i=>obj[i]==PORT));const o=L.length&&R()<.5&&pick(L);r.tx=-1;if(o){r.st='trade';r.g=o.id;r.w=0}else r.st='home'}}}
    else{const E=enemies(k).filter(o=>dockOf(o)>=0);if(E.length&&(!r.g||!E.some(o=>o.id==r.g)))r.g=pick(E).id;const t=E.length&&V.get(r.g);if(t){const q=Math.hypot(t.x-r.x,t.y-r.y)<5.5?1:sail(r,t,S);if(q<0)drift(r,S*.6)}else if(Math.hypot(r.x-v.x,r.y-v.y)>14)sail(r,v,S);else drift(r,S*.5);
@@ -31,7 +31,7 @@ function rideStep(){for(const r of rides){if(r.hp<=0)continue;const v=V.get(r.v)
     else{const E=enemies(k).filter(o=>Math.hypot(o.x-v.x,o.y-v.y)<95);if(E.length&&pay(k,{oi:1},v)){r.g=pick(E).id;r.st='out'}else if(R()<.3){r.g=0;r.st='out';r.a=R()*6.28}else r.w=120}}
    else if(r.st=='out'){const t=r.g&&V.get(r.g);let x,y;if(t){x=t.x+.5;y=t.y+.5}else{x=clamp(v.x+Math.cos(r.a)*18,2,W-2);y=clamp(v.y+Math.sin(r.a)*14,2,H-2)}
     if(r.k=='jet'&&t&&k.war[t.k]&&Math.hypot(t.x-r.x,t.y-r.y)<9&&t.era>=4&&R()<.0035*t.era){sink(r,`${rideName(r)}ของ${k.n}ถูกยิงตกเหนือ${t.n}`);continue}
-    if(fly2(r,x,y,S)){if(t&&r.k=='jet'&&k.war[t.k]){const b=t.houses.concat(t.sites),i=b.length&&R()<.7?pick(b):hallI(t);blast(i%W+.5,(i/W|0)+.5,2,75,k.id)}else if(t&&r.k=='plane'){v.au=(v.au||0)+6;t.au=(t.au||0)+3;const o=K.get(t.k);if(o&&o!=k)setRel(k,o,relOf(k,o)+2)}r.st='home'}}
+    if(fly2(r,x,y,S)){if(t&&r.k=='jet'&&k.war[t.k]){const b=t.houses.concat(t.sites),i=b.length&&R()<.7?pick(b):hallI(t);blast(i%W+.5,(i/W|0)+.5,2,75,k.id)}else if(t&&r.k=='plane'){v.au=(v.au||0)+6;t.au=(t.au||0)+3;const o=K.get(t.k);if(o&&o!=k){if(k.met?.[o.id])setRel(k,o,relOf(k,o)+2);else meet(k,o,'ทางอากาศ')}}r.st='home'}}
    else if(fly2(r,px,py,S)){r.st='park';r.w=r.k=='jet'?160:140+ri(160)}}}
  if(tick%30==0&&rides.some(r=>r.hp<=0))rides=rides.filter(r=>r.hp>0)}
 // ต่อเรือและเครื่องบินปีละครั้ง

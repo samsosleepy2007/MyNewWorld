@@ -1,8 +1,8 @@
 // ---------- รวมชุดภาพ: สร้าง atlas ทีละส่วน และวาดช่วงช่องลง chunk ----------
-const Art={ready:false,steps:0,TOTAL:260,
+const Art={ready:false,steps:0,TOTAL:615,
  // สร้างภาพทั้งหมดโดยแบ่งงานเป็นชิ้นเล็ก คืนจอให้เบราว์เซอร์ทุก ~14 มิลลิวินาที cb รับความคืบหน้าจริง 0..1
  async load(cb){this.ready=false;this.steps=0;this.free();const t0=performance.now();let t=t0;
-  const gens=[groundTasks,typeof objectTasks=='function'&&objectTasks,typeof townTasks=='function'&&townTasks,typeof rideTasks=='function'&&rideTasks,typeof fxTasks=='function'&&fxTasks].filter(Boolean);
+  const gens=[groundTasks,objectTasks,townTasks,farmTasks,fxTasks,cloudTasks];
   for(const G of gens)for(const _ of G()){this.steps++;if(performance.now()-t>14){cb?.(Math.min(.96,this.steps/this.TOTAL));await new Promise(r=>setTimeout(r));t=performance.now()}}
   makeTone();NC.clear();for(let i=0;i<pages.length;i++){for(let l=BASE+1;l<5;l++)pages[i][l]=halve(pages[i][l-1]);cb?.(.96+.04*(i+1)/pages.length)}
   this.ms=performance.now()-t0;this.ready=true},

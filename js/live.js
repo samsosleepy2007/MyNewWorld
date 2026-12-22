@@ -2,8 +2,11 @@
 const TC=new Array(N);                           // แคชผล tallOf ล้างเมื่อช่องหรือเพื่อนบ้านเปลี่ยน
 const tall=i=>TC[i]===undefined?TC[i]=tallOf(i):TC[i];
 function tallDirty(i){const x=i%W,y=i/W|0;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)if(inb(x+a,y+b))TC[i+b*W+a]=undefined}
-const BC={4:'#fff3dc',5:'#59636e',6:'#7fae8a',7:'#e03a30'};
-const hallOf=v=>{const n=v.houses.length,l=n>17?2:n>7?1:0;return v.era==2?`c${v.r}_${l}`:`C${v.era}${v.r}_${l}`};
+const BC={4:'#fff3dc',5:'#59636e',6:'#7fae8a',7:'#e03a30',8:'#f2ece0',9:'#e59a94',10:'#fffdf4',11:'#b0713c',12:'#c4a071',13:'#ee6a22',14:'#6b4630',15:'#8b959e',16:'#96552f',17:'#2b2a30'};
+// ความกว้างเงาและความสูงของสัตว์ คิดจากขนาดภาพ
+const BSH={6:1,7:4},BTOP={7:3.4};for(const t in MCELL){BSH[t]=MCELL[t][0]/38;BTOP[t]=MCELL[t][3]/32+.04}
+const GRAZE=new Set([4,8,9,10,11,12,15,16]),TOIL={wood:1,mine:1,farm:1,herd:1,fish:1};
+const hallOf=v=>{const n=v.houses.length,l=n>17?2:n>7?1:0;return`C${v.era}${v.r}_${l}`};
 const RSIZE={boat:1,ship:1,plane:1.1,jet:1};
 let liveN=0;
 function drawLive(now,X0,Y0,x0,y0,x1,y1){sheetT=0;const z=ppt,c=cx;let li=3;while(li>Q.li&&LODS[li]<z*.8)li--;
@@ -23,16 +26,16 @@ function drawLive(now,X0,Y0,x0,y0,x1,y1){sheetT=0;const z=ppt,c=cx;let li=3;whil
  for(const v of V.values()){if(v.x<x0-3||v.x>x1+3||v.y<y0-3||v.y>y1+4)continue;L.push([v.y+.98,2,v]);if(!far)for(let q=1;q<=2;q++)for(let r=-2;r<=2;r++)if(inb(v.x+r,v.y+q)&&tall((v.y+q)*W+v.x+r))occ.add((v.y+q)*W+v.x+r)}
  for(const i of occ){const t=tall(i);L.push([t[2],3,t])}
  L.sort((a,b)=>a[0]-b[0]);
- if(!far)for(const e of L)if(!e[1]){const u=e[2],k=[1,1.2,.95,1.15,1.15,1.35,1,4][u.t]*(u.t<4&&u.age<ADULT?.7:u.a&&ARMS[u.a].v?1.9:1);if(u.t==7){c.globalAlpha=.8}sprS(c,SP.us,li,SX(u.rx),SY(u.ry),z*k);c.globalAlpha=1}
+ if(!far)for(const e of L)if(!e[1]){const u=e[2],k=(u.t<4?[1,1.2,.95,1.15][u.t]:BSH[u.t])*(u.t<4&&u.age<ADULT?.7:u.a&&ARMS[u.a].v?1.9:1);if(u.t==7){c.globalAlpha=.8}sprS(c,SP.us,li,SX(u.rx),SY(u.ry),z*k);c.globalAlpha=1}
  if(sel?.u&&sel.u.hp>0&&!sel.u.in&&!far){const u=sel.u,r=z*(u.t==7?1.5:.52);c.lineWidth=Math.max(2,z*.05);c.strokeStyle='#1c1613';c.beginPath();c.ellipse(SX(u.rx),SY(u.ry),r,r*.42,0,0,7);c.stroke();c.lineWidth*=.55;c.strokeStyle='#ffb066';c.stroke()}
  for(const e of L){const o=e[2];
-  if(e[1]==0){const u=o;if(far){const s=Math.max(2*dpr,z*(u.t==7?1.6:.42)),C=u.t<4?(u.v&&K.get(kOf(u))?.c||'#c9bcaa'):BC[u.t];px(c,'#1a1410',SX(u.rx)-s/2-1,SY(u.ry)-s-1,s+2,s+2);px(c,C,SX(u.rx)-s/2,SY(u.ry)-s,s,s);if(u.t<7||li>3)continue;}
+  if(e[1]==0){const u=o;if(far){const s=Math.max(2*dpr,z*(u.t==7?1.6:.42)),C=u.t<4?(u.v&&K.get(kOf(u))?.c||'#c9bcaa'):BC[u.t];px(c,'#1a1410',SX(u.rx)-s/2-1,SY(u.ry)-s-1,s+2,s+2);px(c,C,SX(u.rx)-s/2,SY(u.ry)-s,s,s);if(u.t!=7||li>3)continue;}
    const mv=Math.abs(u.x-u.rx)+Math.abs(u.y-u.ry)>.02,at=u.e&&u.c>0&&Math.hypot(u.e.x-u.x,u.e.y-u.y)<(u.t==7?5:u.t==2?4:2),T=now/(u.t==7?150:u.t==4?170:120)+u.id*1.7;
-   let f=at?(u.c>11?7:u.c>6?8:6):mv||u.t==7?2+(T|0)%4:(now/620+u.id*.37|0)%2;const man=u.t<4||u.t==6,col=u.t<4?(u.v&&K.get(kOf(u))?.c||'#a99d8f'):'',rd2=u.a&&RCELL[u.a];
+   let f=at?(u.c>11?7:u.c>6?8:6):mv||u.t==7?2+(T|0)%4:(now/620+u.id*.37|0)%2;if(u.t>3&&u.t!=6&&u.t!=7){if(f==8)f=6;else if(f<2&&GRAZE.has(u.t)&&((now/2600+u.id*.71)|0)%3)f=8}else if(u.t<4&&!at&&!mv&&u.w>0&&TOIL[u.j])f=u.j=='fish'?((now/900+u.id)|0)%7?7:6:[6,7,8,1][(now/230+u.id*.37|0)&3];const man=u.t<4||u.t==6,col=u.t<4?(u.v&&K.get(kOf(u))?.c||'#a99d8f'):'',rd2=u.a&&RCELL[u.a];
    let s,w,h,a,b;if(rd2){f=at&&u.c>10?2:mv?(now/110|0)%2:0;s=rideSheet(u.a,u.ae??eraOf(u),col,u.f<0?-1:1,li,f);[w,h,a,b]=rd2}else if(man){s=manSheet(u,col,li,f);[w,h,a,b]=u.a=='horse'?HCELL:PCELL}else{s=beastSheet(u.t,u.f<0?-1:1,li,f);[w,h,a,b]=UD[u.t].map(q=>q/PK)}if(!s)continue;f=s.f;
    const k=z/PS*(u.t==7?1.12:1),X=Math.round(SX(u.rx)-(u.f<0?w-a:a)*k),Y=Math.round(SY(u.ry)-b*k-(u.t==7?z*.9+Math.sin(now/400)*z*.08:0));
    c.drawImage(s.c,f%3*s.w,(f/3|0)*s.h,s.w,s.h,X,Y,w*k,h*k);
-   const top=SY(u.ry)-z*(u.t==7?3.4:u.t==4||u.t==5?.95:rd2?1.4:u.a=='horse'?1.6:1.12)*(u.t<4&&u.age<ADULT?.8:1);
+   const top=SY(u.ry)-z*(u.t>6||u.t==4||u.t==5?BTOP[u.t]:rd2?1.4:u.a=='horse'?1.6:1.12)*(u.t<4&&u.age<ADULT?.8:1);
    if(z>24&&(u.ro=='chief'||u.ro=='vice'||u.ro=='guard')){const X=SX(u.rx),q=Math.max(1,z/32|0),Y=top-q*(u.hp<u.m*.95?6:3)-q*4,C=u.ro=='chief'?'#ffd156':u.ro=='vice'?'#e0e8ec':'#df6b4a';px(c,'#1a1410',X-q*4,Y-q,q*8,q*6);px(c,C,X-q*3,Y+q*2,q*6,q*2);for(const p of [-3,-.5,2])px(c,C,X+p*q,Y,q,q*2)}
    if(u.sick)sprS(c,SP.sick,li,SX(u.rx)+z*.3,top+z*.12+Math.sin(now/260+u.id)*z*.05,z*.9);
    if(u.hp<u.m*.95&&z>30){const w=z*(u.t==7?1.8:.62),h=Math.max(2,z*.055);px(c,'#1a1410',SX(u.rx)-w/2-1,top-h-1,w+2,h+2);px(c,'#5c1719',SX(u.rx)-w/2,top-h,w,h);px(c,u.hp<u.m*.35?'#ff5a3a':'#8fae4a',SX(u.rx)-w/2,top-h,w*clamp(u.hp/u.m,0,1),h)}}
