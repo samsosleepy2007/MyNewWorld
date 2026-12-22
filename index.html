@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#2e2a26">
 <title>โลกในกำมือ</title>
 <meta name="claude:search" content="A pixel-art god simulator sandbox game in Thai. The player paints land and sea, places minerals, spawns four races in any era from the stone age to the future, watches villages study, advance and form alliances, and unleashes disasters such as meteors, tornadoes and plague. Full-screen map with stone-age themed menus, playable by touch or mouse.">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=9d35d854">
 </head><body>
 <canvas id="map" aria-label="แผนที่โลก"></canvas>
 
@@ -31,38 +31,43 @@
 <section id="tut" class="panel" role="dialog" aria-label="คำแนะนำการเล่น" hidden><p id="tn"></p><h2 id="th"></h2><p id="tp"></p><div class="row"><button id="tskip">ข้าม</button><button id="tnext" class="hot">ต่อไป</button></div></section>
 
 <div id="load"><h1>โลกในกำมือ</h1><p id="lt">กำลังสกัดหินก้อนแรก</p><div id="lb" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
-<script src="js/core.js"></script>
-<script src="js/eras.js"></script>
-<script src="js/sim.js"></script>
-<script src="js/nature.js"></script>
-<script src="js/society.js"></script>
-<script src="js/council.js"></script>
-<script src="js/diplomacy.js"></script>
-<script src="js/rides.js"></script>
-<script src="js/save.js"></script>
-<script src="js/art/kit.js"></script>
-<script src="js/art/pixel.js"></script>
-<script src="js/art/ground.js"></script>
-<script src="js/art/objects.js"></script>
-<script src="js/art/volume.js"></script>
-<script src="js/art/homes.js"></script>
-<script src="js/art/sites.js"></script>
-<script src="js/art/palaces.js"></script>
-<script src="js/art/town.js"></script>
-<script src="js/art/creatures.js"></script>
-<script src="js/art/animals.js"></script>
-<script src="js/art/people.js"></script>
-<script src="js/art/vehicles.js"></script>
-<script src="js/art/scene.js"></script>
-<script src="js/art/fx.js"></script>
-<script src="js/art/clouds.js"></script>
-<script src="js/art/art.js"></script>
-<script src="js/art/sky.js"></script>
-<script src="js/render.js"></script>
-<script src="js/live.js"></script>
-<script src="js/theme.js"></script>
-<script src="js/tools.js"></script>
-<script src="js/ui.js"></script>
-<script src="js/country.js"></script>
-<script src="js/main.js"></script>
+<script>
+// โหลดพังก่อนเริ่มเกม: เปิดใหม่ด้วยที่อยู่ไม่ซ้ำหนึ่งครั้งเพื่อเลี่ยงไฟล์เก่าในเบราว์เซอร์ ถ้ายังพังให้บอกผู้เล่น
+(()=>{const bad=()=>{if(window.__g&&__g.ready)return;if(!/[?&]r=/.test(location.search))return location.replace(location.pathname+'?r='+Date.now());const l=document.querySelector('#load p')||document.getElementById('load');if(l)l.textContent='โหลดเกมไม่สำเร็จ ลองปิดหน้านี้แล้วเปิดใหม่'};
+addEventListener('error',bad,true);addEventListener('unhandledrejection',bad)})();
+</script>
+<script src="js/core.js?v=d8175624"></script>
+<script src="js/eras.js?v=8b5e999d"></script>
+<script src="js/sim.js?v=ea6b1ccb"></script>
+<script src="js/nature.js?v=d07f19ae"></script>
+<script src="js/society.js?v=d805f618"></script>
+<script src="js/council.js?v=c026998e"></script>
+<script src="js/diplomacy.js?v=89387d16"></script>
+<script src="js/rides.js?v=048570ac"></script>
+<script src="js/save.js?v=5e6ba948"></script>
+<script src="js/art/kit.js?v=55fd7e45"></script>
+<script src="js/art/pixel.js?v=8f86b9be"></script>
+<script src="js/art/ground.js?v=7543cdf4"></script>
+<script src="js/art/objects.js?v=6a9072b3"></script>
+<script src="js/art/volume.js?v=302abf6b"></script>
+<script src="js/art/homes.js?v=64fd4075"></script>
+<script src="js/art/sites.js?v=76aa05e7"></script>
+<script src="js/art/palaces.js?v=ee1bc3e5"></script>
+<script src="js/art/town.js?v=cdf8ad9a"></script>
+<script src="js/art/creatures.js?v=5d7f6d5e"></script>
+<script src="js/art/animals.js?v=168acabf"></script>
+<script src="js/art/people.js?v=e7528d27"></script>
+<script src="js/art/vehicles.js?v=ba2803a2"></script>
+<script src="js/art/scene.js?v=ed0d4ff5"></script>
+<script src="js/art/fx.js?v=92653d52"></script>
+<script src="js/art/clouds.js?v=38cd3bad"></script>
+<script src="js/art/art.js?v=f8cdc9d3"></script>
+<script src="js/art/sky.js?v=89ceb0cb"></script>
+<script src="js/render.js?v=b66c92e0"></script>
+<script src="js/live.js?v=34d20f64"></script>
+<script src="js/theme.js?v=a1316a2d"></script>
+<script src="js/tools.js?v=91b09036"></script>
+<script src="js/ui.js?v=7c7e23b8"></script>
+<script src="js/country.js?v=dc9f3509"></script>
+<script src="js/main.js?v=82e60b49"></script>
 </body></html>
