@@ -10,9 +10,9 @@ function clampCam(){const lo=Math.min(CW/W,CH/H)*.8,hi=Math.min(128,128/dpr*(dpr
 function keepIn(v,n,h){if(h*2>=n)return n/2;const m=Math.min(h*.7,n-h*2);return clamp(v,h-m,n-h+m)}
 
 // ---------- ระดับคุณภาพ ----------
-// li = ดัชนีขนาดภาพละเอียดสุดที่ใช้, chunkMB/unitMB = เพดานหน่วยความจำของแคชแต่ละชนิด
+// ภาพละเอียดสุดคือ 32 พิกเซลต่อช่องทุกระดับ ต่างกันที่ความละเอียดจอและเอฟเฟกต์ li = ดัชนีใน LODS, chunkMB/unitMB = เพดานหน่วยความจำของแคชแต่ละชนิด
 const LODS=[128,64,32,16,8],OVER=4;
-const QUAL={eco:{n:'ประหยัด',dpr:1.25,li:1,chunkMB:20,unitMB:10,build:3,fx:.4},normal:{n:'ปกติ',dpr:2,li:0,chunkMB:52,unitMB:24,build:5,fx:1},high:{n:'สูง',dpr:3,li:0,chunkMB:56,unitMB:24,build:8,fx:1.5}};
+const QUAL={eco:{n:'ประหยัด',dpr:1.25,li:2,chunkMB:16,unitMB:10,build:3,fx:.4},normal:{n:'ปกติ',dpr:2,li:2,chunkMB:32,unitMB:20,build:5,fx:1},high:{n:'สูง',dpr:3,li:2,chunkMB:40,unitMB:24,build:8,fx:1.5}};
 let ql='normal',Q=QUAL.normal;
 function size(){CW=innerWidth;CH=innerHeight;dpr=Math.min(Q.dpr,devicePixelRatio||1);const w=Math.round(CW*dpr),h=Math.round(CH*dpr);if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}clampCam()}
 function setQuality(k){ql=k;Q=QUAL[k];size();trimChunks(0)}
@@ -56,7 +56,7 @@ function drawChunks(X0,Y0,x0,y0,x1,y1){const li=liNow=pickLod(x0,y0,x1,y1),need=
   if(!q||q.all||q.d.size)need.push([Math.hypot((x+.5)*CS-cam.x,(y+.5)*CS-cam.y)+(q&&q.ok?1e3:0),k,x,y]);vis.push([k,x,y])}
  need.sort((p,q)=>p[0]-q[0]);let n=0;
  for(const [,k,x,y] of need){if(n&&performance.now()-t0>Q.build)break;const q=chunks.get(k)||newChunk(k,li,x,y);do build(q);while(q.all&&performance.now()-t0<Q.build);n++}
- const S=CS*ppt;cx.imageSmoothingEnabled=true;
+ const S=CS*ppt;cx.imageSmoothingEnabled=ppt<PS;    // ขยายแล้วให้เห็นเม็ดพิกเซลคม
  for(const [k,x,y] of vis){const X=Math.round(X0+x*S),Y=Math.round(Y0+y*S),w=Math.round(X0+(x+1)*S)-X,h=Math.round(Y0+(y+1)*S)-Y;let q=chunks.get(k);
   if(!q||!q.ok){q=null;for(const l of [li+1,li-1,li+2])if(l>=0&&l<OVER){const z=chunks.get((y*CX+x)*4+l);if(z&&z.ok){q=z;break}}}
   if(q)cx.drawImage(q.c,X,Y,w,h);else{const p=LODS[OVER]*CS;cx.drawImage(over,x*p,y*p,p,p,X,Y,w,h)}}}

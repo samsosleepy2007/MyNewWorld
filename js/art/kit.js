@@ -1,7 +1,7 @@
 // ---------- ชุดเครื่องมือวาดภาพด้วยโค้ด ----------
-// ต้นฉบับทุกชิ้นวาดที่ 128 พิกเซลต่อช่อง แล้วย่อเป็น 64/32/16/8
+// พิกัดวาดของต้นฉบับคือ 128 หน่วยต่อช่อง แต่ภาพที่ใช้จริงคือ 32 พิกเซลต่อช่อง (ดู pixel.js) กรอบเมนูยังวาดละเอียดเต็ม
 // กติกาแสงทั้งเกม: แสงมาจากซ้ายบน เงาตกขวาล่าง
-const AS=128;
+const AS=128,BASE=2;                            // BASE = ดัชนี LOD ของขนาดจริง (LODS[2] = 32)
 
 // ชุดสีกลางของเกม แต่ละแถบไล่จากมืดไปสว่าง 8 ขั้น ทุกภาพหยิบสีจากที่นี่
 const RAMP={
@@ -50,16 +50,20 @@ function tnoise(seed,cells){const key=seed*1000+cells;if(NC.has(key))return NC.g
 // noise อิสระไม่จำกัดขนาด ใช้กับสไปรต์
 function vn(seed){const h=(x,y)=>hash(x*7919+y*104729,seed);return(x,y)=>{const a=Math.floor(x),b=Math.floor(y);let u=x-a,v=y-b;u=u*u*(3-2*u);v=v*v*(3-2*v);return(h(a,b)*(1-u)+h(a+1,b)*u)*(1-v)+(h(a,b+1)*(1-u)+h(a+1,b+1)*u)*v}}
 
-// ---------- atlas: หน้าละ 2048x1024 ที่ขนาด 128 แล้วย่อครึ่งซ้ำ ๆ ----------
+// ---------- atlas: เก็บที่ 32 พิกเซลต่อช่อง หน้าละ 512x256 แล้วย่อเป็น 16 และ 8 ----------
+// ฟิลด์ใน SP (x y w h ax ay) ยังเป็นหน่วย 128 ต่อช่อง ตำแหน่งบนหน้าจึงเป็นค่าหารด้วย 4
 const PW=2048,PH=1024,SP={},pages=[];
 const rd=c=>c.getContext('2d',{willReadFrequently:true}); // แคนวาสที่ต้องอ่านพิกเซลกลับ ให้อยู่ฝั่ง CPU ตั้งแต่แรก
-// ตัดขอบโปร่งใสทิ้งก่อนเก็บ ประหยัดหน่วยความจำของสไปรต์ได้ราวหนึ่งในสาม
-function crop(c){const w=c.width,h=c.height,d=new Uint32Array(rd(c).getImageData(0,0,w,h).data.buffer);let x0=w,x1=0,y0=h,y1=0;for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++)if(d[i]>>>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}if(x1<x0)return[c,0,0];x0=Math.max(0,x0-1);y0=Math.max(0,y0-1);const o=mk(Math.ceil((x1+2-x0)/16)*16,Math.ceil((y1+2-y0)/16)*16);rd(o).drawImage(c,-x0,-y0);c.width=0;return[o,x0,y0]}
-function put(name,c,ax=0,ay=0){let ox=0,oy=0;if(ax){[c,ox,oy]=crop(c);ax-=ox;ay-=oy}const w=Math.ceil(c.width/16)*16,h=Math.ceil(c.height/16)*16;const n=w>>4;let P=-1,X=0,Y=1e9;
+// ตัดขอบโปร่งใสทิ้งก่อนเก็บ
+function crop(c){const w=c.width,h=c.height,d=new Uint32Array(rd(c).getImageData(0,0,w,h).data.buffer);let x0=w,x1=0,y0=h,y1=0;for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++)if(d[i]>>>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}if(x1<x0)return[c,0,0];const o=mk(Math.ceil((x1+1-x0)/4)*4,Math.ceil((y1+1-y0)/4)*4);rd(o).drawImage(c,-x0,-y0);c.width=0;return[o,x0,y0]}
+// รับภาพต้นฉบับ 128 ต่อช่อง
+function put(name,c,ax=0,ay=0){const o=reduce(c);c.width=c.height=0;return put32(name,o,ax/PK,ay/PK)}
+// รับภาพขนาดจริง 32 ต่อช่อง จุดยึดเป็นพิกเซลจริง
+function put32(name,c,ax=0,ay=0){let ox=0,oy=0;if(ax){[c,ox,oy]=crop(c);ax-=ox;ay-=oy}const w=Math.ceil(c.width/4)*4,h=Math.ceil(c.height/4)*4,pw=PW/PK,ph=PH/PK,n=w>>2;let P=-1,X=0,Y=1e9;
  // วางแบบ skyline: หาจุดที่ต่ำสุดที่ใส่ได้ในแต่ละหน้า
- for(let p=0;p<pages.length&&P<0;p++){const k=pages[p].sky;for(let x=0;x+n<=128;x++){let y=0;for(let q=0;q<n;q++)if(k[x+q]>y)y=k[x+q];if(y+h<=PH&&y<Y){P=p;X=x;Y=y}}}
- if(P<0){const k=mk(PW,PH),q=[k];q.g=k.getContext('2d');q.sky=new Int16Array(128);P=pages.push(q)-1;X=Y=0}
- pages[P].sky.fill(Y+h,X,X+n);pages[P].g.drawImage(c,X<<4,Y);const s=SP[name]={p:P,x:X<<4,y:Y,w,h,ax,ay,ox,oy};c.width=c.height=0;return s}
+ for(let p=0;p<pages.length&&P<0;p++){const k=pages[p].sky;for(let x=0;x+n<=128;x++){let y=0;for(let q=0;q<n;q++)if(k[x+q]>y)y=k[x+q];if(y+h<=ph&&y<Y){P=p;X=x;Y=y}}}
+ if(P<0){const q=[];q[BASE]=mk(pw,ph);q.g=q[BASE].getContext('2d');q.sky=new Int16Array(128);P=pages.push(q)-1;X=Y=0}
+ pages[P].sky.fill(Y+h,X,X+n);pages[P].g.drawImage(c,X<<2,Y);const s=SP[name]={p:P,x:X*16,y:Y*PK,w:w*PK,h:h*PK,ax:ax*PK,ay:ay*PK,ox:ox*PK,oy:oy*PK};c.width=c.height=0;return s}
 function halve(c){const w=c.width>>1,h=c.height>>1,o=mk(w,h),g=o.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='low';g.drawImage(c,0,0,w,h);return o}
 // วาดภาพจาก atlas ที่ขนาด li ลงตำแหน่งพิกเซล X,Y (จำนวนเต็ม ไม่ย่อขยาย)
 function spr(c,s,li,X,Y){const k=1<<li;c.drawImage(pages[s.p][li],s.x/k,s.y/k,s.w/k,s.h/k,Math.round(X-s.ax/k),Math.round(Y-s.ay/k),s.w/k,s.h/k)}

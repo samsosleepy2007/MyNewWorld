@@ -99,12 +99,9 @@ $('tskip').onclick=tutEnd;$('tnext').onclick=tutNext;addEventListener('resize',(
 // ---------- ตั้งค่าและคุณภาพ ----------
 const SET={q:'normal',auto:true,mute:false,fps:false};try{Object.assign(SET,JSON.parse(localStorage.getItem(LS+'settings'))||{})}catch{}if(!QUAL[SET.q])SET.q='normal';
 const keepSet=()=>{try{localStorage.setItem(LS+'settings',JSON.stringify(SET))}catch{}};
-let busy=false;
 const LOADTXT=[[.3,'กำลังปูพื้นดินและผืนน้ำ'],[.72,'กำลังปลูกป่าและก่อหมู่บ้าน'],[.96,'กำลังก่อไฟและเรียกเมฆ'],[2,'กำลังขัดเงาภาพ']];
 function progress(f,s){const b=$('lb');b.firstElementChild.style.width=f*100+'%';b.setAttribute('aria-valuenow',f*100|0);$('lt').textContent=(s||LOADTXT.find(q=>f<q[0])[1])+' '+(f*100|0)+'%'}
-// ลดคุณภาพทำได้ทันทีโดยทิ้งภาพ 128 ส่วนการเพิ่มต้องวาดชุดภาพใหม่พร้อมแถบโหลด
-async function chooseQuality(k,byAuto){if(busy||k==ql)return;setQuality(k);if(!byAuto){SET.q=k;keepSet()}frameWin.length=0;
- if(Q.li>Art.top)Art.drop(Q.li);else if(Q.li<Art.top){busy=true;const l=$('load');l.classList.remove('done');l.hidden=false;progress(0);await Art.load(Q.li,progress);worldChanged();l.hidden=true;busy=false}}
+function chooseQuality(k,byAuto){if(k==ql)return;setQuality(k);if(!byAuto){SET.q=k;keepSet()}frameWin.length=0}
 // เฉลี่ยเฟรมทีละ 2 วินาที ถ้าช้ากว่า 45 FPS สองช่วงติดกันและไม่ได้ช้าเพราะการคำนวณโลก ให้ลดหนึ่งขั้น
 const frameWin=[];let fpsNow=0,slowN=0;
 function watchFps(dt,sim){if(dt>400||document.hidden){frameWin.length=0;return}frameWin.push([dt,sim]);let t=0,s=0;for(const f of frameWin){t+=f[0];s+=f[1]}if(t<2000)return;const a=t/frameWin.length,b=s/frameWin.length;fpsNow=1000/a;frameWin.length=0;if(SET.fps)$('fps').textContent=`${fpsNow.toFixed(0)} FPS`;
