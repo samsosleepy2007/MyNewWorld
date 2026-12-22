@@ -13,7 +13,7 @@ const RACES=[
  {n:'เอลฟ์',skin:'#ffdfc0',hair:'#f3d45c',hp:45,dmg:7,life:140,wall:'#e6e0c4',roof:'#3f8f74',a:['เอล','ลิน','ซิล','อารา','เฟ'],b:['ดอร์','เวน','เรียล','มิธ'],p:['ลีอา','เอริน','ฟาเอล','ซิลวา','ธารา','นิม']},
  {n:'คนแคระ',skin:'#e0a276',hair:'#c9601f',hp:65,dmg:7,life:110,wall:'#99959b',roof:'#5a6278',a:['คาซ','ดัน','โบร','ธอร์','กิม'],b:['มอร์','กริม','ดูร์','ฮัล'],p:['บอริน','ดวาล','โธริ','กิมลา','บรอก','ดูรา']}];
 const BEAST={4:{n:'แกะ',hp:15,dmg:0,life:16},5:{n:'หมาป่า',hp:35,dmg:7,life:22},6:{n:'ซอมบี้',hp:45,dmg:7,life:60},7:{n:'มังกร',hp:900,dmg:45,life:900}};
-const KC=['#e2483d','#3f7be0','#f0b429','#9a54d6','#22a89a','#ef7fb4','#f2f2ea','#7a4a2a','#a8d63a','#ff8a2b','#54c8ee','#353b52'];
+const KC=['#e2483d','#3f7be0','#f0b429','#9a54d6','#22a89a','#ef7fb4','#f2f2ea','#7a4a2a','#a8d63a','#ff8a2b','#54c8ee','#d9b98c'];
 const spec=t=>t<4?RACES[t]:BEAST[t];
 // ---------- สถานะโลก ----------
 let tile,obj,own,fire,ore,rides,units,V,K,tick,nid,ver,log,wname,tors,fx,parts,meteors,bolts,shake=0,flash=0,speed=1,terrDirty=true,flagDirty;
@@ -33,7 +33,7 @@ function generate(kind,life){reset();const a=noise(),m=noise(),f=kind=='islands'
   const cold=y<14+a(x*.08,9)*14&&h>.47;
   tile[i]=h<.39?DEEP:h<.46?WATER:h<.49?SAND:h<.64?(cold?SNOW:GRASS):h<.7?HILL:h<.79?MOUNT:SNOW;
   const w=m(x*.07,y*.07);if((tile[i]==GRASS||cold&&tile[i]==SNOW)&&w>.52&&R()<(w-.45)*4)obj[i]=cold||y<36?PINE:TREE}
- const A=['เอเธ','มิรา','โซลา','นารา','เวลา','ออโร'],B=['เรีย','วิน','เทีย','ดิส','นา'];wname='โลก'+pick(A)+pick(B);
+ const A=['เอเธ','มิรา','โซลา','นารา','เวลา','ออโร'],B=['เรีย','วิน','เทีย','ดิส','นา'];const was=wname;do wname='โลก'+pick(A)+pick(B);while(wname==was);
  if(kind!='flat'&&kind!='ocean')seedOre();if(life)populate();ver++;worldChanged()}
 // โลกใหม่มีแต่สัตว์ เผ่าพันธุ์ต้องให้ผู้เล่นเสกเอง
 function populate(){for(let q=0,c=0;q<4000&&c<60;q++){const x=ri(W),y=ri(H);if(tile[idx(x,y)]==GRASS){spawn(c<48?4:5,x+.5,y+.5,3);c++}}}

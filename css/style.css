@@ -60,6 +60,19 @@ button:disabled{opacity:.5;cursor:default}
 .pick b{display:block;font-weight:500;font-size:15px;line-height:1.45;color:#ffd9a8}.pick span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.45}
 #sz{display:flex;align-items:center;gap:4px;margin-top:3px;padding-left:4px}#sz span{flex:0 0 auto;margin-right:auto}#sz button{flex:0 1 84px;display:flex;align-items:center;justify-content:center;gap:2px}#sz .ic{width:20px;height:20px}
 
+.flip{grid-area:1/5/span 4/auto;height:auto!important;margin:0;gap:4px}#tray .flip:nth-of-type(n){border-image-source:var(--b2)}.flip .ic{width:32px;height:32px}
+#szc{flex:none;width:46px;padding:0}#szc .ic{width:26px;height:26px;margin:auto}
+#era{display:flex;gap:0;margin-top:3px}#era button{flex:1 1 auto;padding:0;border-width:5px 2px 7px;letter-spacing:-.4px;white-space:nowrap}
+
+/* ข้อมูลประเทศ */
+.folk{list-style:none;margin:2px 0 6px;padding:0}.folk li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.kh>span{flex:1}.kh b{display:block;font-weight:500;font-size:16px}.kh small,.li small{display:block;font-size:14px;color:var(--dim)}
+.split{display:flex;height:16px;border-radius:5px;overflow:hidden;border:1px solid #171411;margin:4px 0}.split i{display:block;height:100%}
+.keys{display:flex;flex-wrap:wrap;gap:2px 14px;margin-bottom:8px}.keys span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--c);margin-right:6px}
+.res{display:grid;grid-template-columns:repeat(2,1fr);gap:3px 16px}.res div{display:flex;align-items:center;gap:7px}.res .ic{width:24px;height:24px}.res b{margin-left:auto;font-weight:500;font-variant-numeric:tabular-nums}
+.li{padding:7px 0;border-bottom:1px solid #48423b;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.li>span{flex:1}.li b{font-weight:500}.li button{min-width:62px}.li .acts{flex:1 0 100%;display:flex;gap:4px}.li .acts button{flex:1}
+.log b.ok{color:#cfe09a}.log b.no{color:#ffb99a}
+
 /* ข้อมูลที่แตะดู */
 #side{position:fixed;z-index:2;right:var(--sr);bottom:calc(var(--sb) + var(--dock,76px) + 8px);width:calc(100vw - var(--sl) - var(--sr));max-width:440px}#side .vine{display:none}
 #side,#tut,#ask{padding:3px 6px 5px}#side h2{font-size:18px}#cp{margin-bottom:8px}#world{display:none}
@@ -70,7 +83,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:1px 14px;margin:0}dt{color:va
 #veil,#veil2{position:fixed;inset:0;background:#120f0dA6;z-index:5}#veil2{z-index:7}
 #dlg{position:fixed;z-index:6;inset:0;margin:auto;width:min(440px,calc(100vw - 20px));height:min(600px,calc(100dvh - 32px));display:flex;flex-direction:column;animation:rise .18s ease-out}
 .dhead{display:flex;align-items:center;justify-content:space-between;padding-left:6px}.dhead h2{font-size:22px}.dhead .ic{width:22px;height:22px;margin:auto}
-#dtabs{display:flex;gap:3px;margin:2px 0 8px}#dtabs button{flex:1;white-space:nowrap;padding:0}
+#dtabs{display:flex;gap:3px;margin:2px 0 8px}#dtabs button{flex:1 1 auto;white-space:nowrap;padding:0;border-width:7px 5px 9px;letter-spacing:-.2px}
 #dbody{flex:1;overflow:auto;padding:2px 6px 8px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--rock) transparent;-webkit-user-select:text;user-select:text}
 #dbody h3{font:500 16px/1.6 Mitr,sans-serif;margin:12px 0 4px;color:#cfe09a}#dbody h3:first-child{margin-top:0}#dbody p{margin:0 0 8px}
 button.big,.seg button:nth-of-type(n),#dtabs button:nth-of-type(n),#ask button:nth-of-type(n),#tut button:nth-of-type(n),.tool.wide,.how+button,#dbody>button{border-image-source:var(--wide)}.seg button:nth-of-type(n)[aria-pressed=true],#dtabs button:nth-of-type(n)[aria-selected=true],#ask button.hot:nth-of-type(n),#tut button.hot:nth-of-type(n),.tool.wide[aria-pressed=true]{border-image-source:var(--wideon)}.big{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:5px 8px;margin-bottom:6px}.big b{display:block;font-weight:500;font-size:15px}.big span{flex:1}.big small{display:block;font-size:14px;color:#e6dbc4;line-height:1.4}.big em{font-style:normal;font-weight:500;white-space:nowrap}.big .ic{width:38px;height:38px}

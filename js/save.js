@@ -7,5 +7,6 @@ function load(s){try{if(!s||s.v!=1)return false;const a=dec(s.tile),b=dec(s.obj)
 function upgradeSave(s){rides=s.rides||[];const o=s.ore&&dec(s.ore);if(o&&o.length==N)ore=o;else seedOre();
  for(const u of units){if(u.t>3)continue;u.sx??=u.id&1;u.kn??=0;u.p??='';u.in??=0;u.er??=0;if(u.jt===undefined&&u.j!='army'){u.j='';u.w=0}}
  for(const v of V.values()){v.era??=0;v.sites??=[];v.pc??={}}
- for(const k of K.values()){k.era??=0;k.rp??=0;k.ally??={};k.roles??={};k.cap??=0;k.need??=''}}
+ for(const k of K.values()){k.era??=0;k.rp??=0;k.ally??={};k.roles??={};k.need??='';if(!V.has(k.cap))k.cap=towns(k).sort((a,b)=>b.pop-a.pop)[0]?.id||0}
+ if(!s.ore)count();else{inside.clear();for(const u of units)if(u.in)inside.set(u.in,(inside.get(u.in)||0)+1)}}
 const save=n=>{try{localStorage.setItem(LS+n,JSON.stringify(pack()));return true}catch{return false}};

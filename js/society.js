@@ -104,7 +104,7 @@ function townTick(v){if(!v.pop||!walk[tile[hallI(v)]]){fall(v);return}const k=K.
  const cap=7+v.houses.length*EHOUSE[e];
  if(v.pop<cap&&folkN<MAXFOLK&&v.food>v.pop*1.1&&v.men&&v.women&&R()<.62){v.food-=4;const b=spawn(v.r,v.x+.5+R(),v.y+1,0,v.id);if(b)b.kn=Math.min(8,v.kn/v.pop*.15)}
  const free=i=>own[i]==v.id&&!obj[i]&&!ore[i]&&!fire[i]&&FLAT.includes(tile[i])&&Math.abs(i%W-v.x)+Math.abs((i/W|0)-v.y)>2;
- const spot=(big)=>{const r=3+Math.sqrt(v.houses.length+v.farms.length+v.sites.length*2)*1.1;return seek(v.x,v.y,r+1,i=>free(i)&&(!big||!isB(obj[i-1])&&!isB(obj[i+1])&&!isB(obj[i+W])&&!isB(obj[i-W])))};
+ const spot=(big)=>{const r=3+Math.sqrt(v.houses.length+v.farms.length+v.sites.length*2)*1.1;return seek(v.x,v.y,r+1,i=>free(i)&&(!big||(Math.abs(i%W-v.x)>3||(i/W|0)<v.y-4||(i/W|0)>v.y+2)&&!isB(obj[i-1])&&!isB(obj[i+1])&&!isB(obj[i+W])&&!isB(obj[i-W])))};
  if(v.farms.length<v.pop*(.45-e*.035)){const p=spot();if(p){const i=idx(...p);setO(i,FARM);v.farms.push(i)}}
  if(v.pop>cap-5&&v.houses.length<30+e*3){const p=spot();if(p&&pay(k,bCost(HOUSE,e),v)){const i=idx(...p);setO(i,HOUSE);v.houses.push(i);claim(v,p[0],p[1],4)}}
  // อาคารพิเศษ: สร้างทีละหลังตามลำดับความจำเป็น
