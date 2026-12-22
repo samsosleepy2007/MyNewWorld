@@ -1,0 +1,35 @@
+@font-face{font-family:Mitr;font-weight:400;font-display:swap;src:url(../fonts/mitr-thai-400.woff2) format("woff2");unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Mitr;font-weight:400;font-display:swap;src:url(../fonts/mitr-latin-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Mitr;font-weight:500;font-display:swap;src:url(../fonts/mitr-thai-500.woff2) format("woff2");unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Mitr;font-weight:500;font-display:swap;src:url(../fonts/mitr-latin-500.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+:root{color-scheme:dark;--sea:#17476b;--panel:#3a2a22;--edge:#1d1410;--hi:#5b4334;--ink:#fff1d6;--dim:#d3b998;--hot:#ff7a45}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--sea);color:var(--ink);font:400 15px/1.45 Mitr,"Noto Sans Thai",sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:var(--hi);border:2px solid var(--edge);border-radius:6px;min-height:44px;min-width:44px;padding:4px 10px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:1px}
+button[aria-pressed=true]{background:var(--hot);color:#2a1008}
+#map{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#top{position:fixed;top:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;pointer-events:none}
+#top>*{pointer-events:auto}
+.box{background:var(--panel);border:2px solid var(--edge);border-radius:8px}
+#stat{padding:5px 12px;font-size:14px;line-height:1.35}#stat h1{font-size:17px;font-weight:500;margin:0}
+.row{display:flex;gap:4px}.row button{padding:4px 8px}
+#news{position:fixed;left:8px;top:122px;max-width:min(300px,75vw);pointer-events:none;font-size:14px}
+#news p{margin:0 0 4px;padding:3px 9px;background:#1d1410cc;border-radius:5px;width:fit-content}
+
+#card{position:fixed;right:8px;bottom:186px;width:min(270px,calc(100vw - 16px));padding:10px 12px;font-size:14px}
+#card h2,#dlg h2{font-size:18px;font-weight:500;margin:0 0 4px}#card p{margin:0 0 8px;white-space:pre-line}
+#dlg{position:fixed;inset:0;margin:auto;width:min(420px,calc(100vw - 20px));height:fit-content;max-height:78vh;overflow:auto;padding:14px;z-index:5}
+#dlg .row{flex-wrap:wrap;margin:6px 0 12px}#dlg h3{font-size:15px;font-weight:500;margin:8px 0 2px;color:var(--dim)}
+#dlg ul{list-style:none;margin:0 0 8px;padding:0}#dlg li{padding:4px 0;border-bottom:1px solid var(--hi);font-size:14px}
+.kg{width:100%;display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:center;text-align:left;margin-bottom:5px}.kg i{width:18px;height:18px;border:2px solid var(--edge)}.kg small{display:block;font-size:13px;color:var(--dim)}
+[hidden]{display:none!important}
+
+#tray{position:fixed;left:50%;transform:translateX(-50%);bottom:8px;width:min(760px,calc(100vw - 12px));padding:6px}
+#tabs{display:flex;gap:4px;margin-bottom:6px;overflow-x:auto}#tabs button{flex:1 0 auto;font-size:14px;padding:4px 6px}
+#tools{display:flex;gap:5px;overflow-x:auto;scrollbar-width:thin;padding-bottom:3px}
+#tools button{flex:0 0 68px;padding:4px 2px;font-size:13px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:3px;white-space:nowrap}
+#tools canvas{width:36px;height:36px;image-rendering:pixelated}
+#sz{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:13px}#sz button{min-width:44px;padding:2px}#tip{flex:1;color:var(--dim);line-height:1.3}
