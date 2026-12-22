@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>โลกในกำมือ</title>
+<meta name="claude:search" content="A pixel-art god simulator sandbox game in Thai, in the genre of WorldBox. The player paints land and sea, spawns four races and animals, watches villages grow into kingdoms that go to war, and unleashes disasters such as meteors, tornadoes and plague. Full-screen map with a tool tray at the bottom, playable by touch or mouse.">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sea:#17476b;--panel:#3a2a22;--edge:#1d1410;--hi:#5b4334;--ink:#fff1d6;--dim:#d3b998;--hot:#ff7a45}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--sea);color:var(--ink);font:400 15px/1.45 Mitr,"Noto Sans Thai",sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:var(--hi);border:2px solid var(--edge);border-radius:6px;min-height:44px;min-width:44px;padding:4px 10px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:1px}
+button[aria-pressed=true]{background:var(--hot);color:#2a1008}
+#map{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="map" aria-label="แผนที่โลก"></canvas>
+<style>
+#top{position:fixed;top:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;pointer-events:none}
+#top>*{pointer-events:auto}
+.box{background:var(--panel);border:2px solid var(--edge);border-radius:8px}
+#stat{padding:5px 12px;font-size:14px;line-height:1.35}#stat h1{font-size:17px;font-weight:500;margin:0}
+.row{display:flex;gap:4px}.row button{padding:4px 8px}
+#news{position:fixed;left:8px;top:122px;max-width:min(300px,75vw);pointer-events:none;font-size:14px}
+#news p{margin:0 0 4px;padding:3px 9px;background:#1d1410cc;border-radius:5px;width:fit-content}
+</style>
+<div id="top"><div id="stat" class="box"><h1 id="wname">โลกในกำมือ</h1><span id="info">กำลังสร้างโลก</span></div>
+<div class="row" id="speeds"><button data-s="0" aria-label="หยุดเวลา">หยุด</button><button data-s="1">1x</button><button data-s="3">3x</button><button data-s="8">8x</button><button id="bK">อาณาจักร</button><button id="bM">เมนู</button></div></div>
+<div id="news" aria-live="polite"></div>
+<style>
+#card{position:fixed;right:8px;bottom:186px;width:min(270px,calc(100vw - 16px));padding:10px 12px;font-size:14px}
+#card h2,#dlg h2{font-size:18px;font-weight:500;margin:0 0 4px}#card p{margin:0 0 8px;white-space:pre-line}
+#dlg{position:fixed;inset:0;margin:auto;width:min(420px,calc(100vw - 20px));height:fit-content;max-height:78vh;overflow:auto;padding:14px;z-index:5}
+#dlg .row{flex-wrap:wrap;margin:6px 0 12px}#dlg h3{font-size:15px;font-weight:500;margin:8px 0 2px;color:var(--dim)}
+#dlg ul{list-style:none;margin:0 0 8px;padding:0}#dlg li{padding:4px 0;border-bottom:1px solid var(--hi);font-size:14px}
+.kg{width:100%;display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:center;text-align:left;margin-bottom:5px}.kg i{width:18px;height:18px;border:2px solid var(--edge)}.kg small{display:block;font-size:13px;color:var(--dim)}
+[hidden]{display:none!important}
+</style>
+<section id="card" class="box" hidden><h2 id="ch"></h2><p id="cp"></p><div class="row"><button id="cf">ติดตาม</button><button id="cx">ปิด</button></div></section>
+<section id="dlg" class="box" role="dialog" aria-label="หน้าต่างเกม" hidden></section>
+<style>
+#tray{position:fixed;left:50%;transform:translateX(-50%);bottom:8px;width:min(760px,calc(100vw - 12px));padding:6px}
+#tabs{display:flex;gap:4px;margin-bottom:6px;overflow-x:auto}#tabs button{flex:1 0 auto;font-size:14px;padding:4px 6px}
+#tools{display:flex;gap:5px;overflow-x:auto;scrollbar-width:thin;padding-bottom:3px}
+#tools button{flex:0 0 68px;padding:4px 2px;font-size:13px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:3px;white-space:nowrap}
+#tools canvas{width:36px;height:36px;image-rendering:pixelated}
+#sz{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:13px}#sz button{min-width:44px;padding:2px}#tip{flex:1;color:var(--dim);line-height:1.3}
+</style>
+<nav id="tray" class="box"><div id="tabs"></div><div id="tools"></div><div id="sz"><span id="tip"></span><button data-b="0">เล็ก</button><button data-b="2">กลาง</button><button data-b="5">ใหญ่</button></div></nav>
+<script>
+{
+const $=i=>document.getElementById(i),W=192,H=128,N=W*H,T=8,R=Math.random,ri=n=>R()*n|0,pick=a=>a[ri(a.length)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// ---------- ค่าคงที่ ----------
+const DEEP=0,WATER=1,SAND=2,GRASS=3,HILL=4,MOUNT=5,SNOW=6,LAVA=7,BURNT=8;
+const TREE=1,PINE=2,HOUSE=3,FARM=4,RUIN=5;
+const COL=[['#17476b','#1a4c72'],['#2f7fa8','#3489b2'],['#e8cf8c','#dfc47e'],['#69a83f','#73b347'],['#8d8763','#9a946e'],['#6d6a72','#5f5c65'],['#e8f0f2','#d8e5ea'],['#ff6a1f','#ffb02e'],['#4a3d35','#54463c']];
+const walk=[0,0,1,1,1,0,1,0,1];
+const RACES=[
+ {n:'มนุษย์',skin:'#f0b98d',hair:'#5a3521',hp:50,dmg:6,life:75,wall:'#d9b98a',roof:'#b8452f',a:['อยุ','ศรี','นคร','พิม','วัง','ชัย','ธน','ลพ'],b:['ธานี','บุรี','เวียง','นคร','ทอง','พล'],p:['แสน','คำ','บุญ','ทอง','จันทร์','ชัย','แก้ว','พลอย']},
+ {n:'ออร์ค',skin:'#79a548',hair:'#24301c',hp:70,dmg:9,life:55,wall:'#6b4a32',roof:'#3f3027',a:['กรอม','ดุร','มอก','ซูก','กาซ'],b:['ฮาร์','โกร','ทัก','รัค'],p:['กรุก','มอร์','ซาก','ดูก','ราซ','บอล์ก']},
+ {n:'เอลฟ์',skin:'#ffdfc0',hair:'#f3d45c',hp:45,dmg:7,life:140,wall:'#e6e0c4',roof:'#3f8f74',a:['เอล','ลิน','ซิล','อารา','เฟ'],b:['ดอร์','เวน','เรียล','มิธ'],p:['ลีอา','เอริน','ฟาเอล','ซิลวา','ธารา','นิม']},
+ {n:'คนแคระ',skin:'#e0a276',hair:'#c9601f',hp:65,dmg:7,life:110,wall:'#99959b',roof:'#5a6278',a:['คาซ','ดัน','โบร','ธอร์','กิม'],b:['มอร์','กริม','ดูร์','ฮัล'],p:['บอริน','ดวาล','โธริ','กิมลา','บรอก','ดูรา']}];
+const BEAST={4:{n:'แกะ',hp:15,dmg:0,life:16},5:{n:'หมาป่า',hp:35,dmg:7,life:22},6:{n:'ซอมบี้',hp:45,dmg:7,life:60},7:{n:'มังกร',hp:900,dmg:45,life:900}};
+const KC=['#e2483d','#3f7be0','#f0b429','#9a54d6','#22a89a','#ef7fb4','#f2f2ea','#7a4a2a','#a8d63a','#ff8a2b','#54c8ee','#353b52'];
+const spec=t=>t<4?RACES[t]:BEAST[t];
+// ---------- สถานะโลก ----------
+let tile,obj,own,fire,units,V,K,tick,nid,ver,log,wname,tors,fx,parts,meteors,bolts,shake=0,flash=0,speed=1,terrDirty=true,flagDirty;
+const idx=(x,y)=>(y|0)*W+(x|0),inb=(x,y)=>x>=0&&y>=0&&x<W&&y<H,year=()=>1+(tick/60|0);
+const ok=(x,y)=>inb(x,y)&&walk[tile[idx(x,y)]];
+function reset(){tile=new Uint8Array(N);obj=new Uint8Array(N);own=new Uint16Array(N);fire=new Uint8Array(N);units=[];V=new Map;K=new Map;tick=0;nid=1;ver=1;log=[];tors=[];parts=[];meteors=[];bolts=[];fx=[]}
+function say(s,x,y){log.unshift({yr:year(),s});log.length>80&&log.pop();if(!quiet){const p=document.createElement('p');p.textContent=s;$('news').prepend(p);while($('news').children.length>3)$('news').lastChild.remove();setTimeout(()=>p.remove(),5000)}}
+let quiet=true;
+// ---------- สร้างแผนที่ ----------
+function noise(){const g=new Float32Array(65536).map(R),h=(x,y)=>g[(x&255)+(y&255)*256],s=t=>t*t*(3-2*t);
+ const v=(x,y)=>{const a=Math.floor(x),b=Math.floor(y),u=s(x-a),w=s(y-b);return (h(a,b)*(1-u)+h(a+1,b)*u)*(1-w)+(h(a,b+1)*(1-u)+h(a+1,b+1)*u)*w};
+ return (x,y)=>v(x,y)*.52+v(x*2.1,y*2.1)*.27+v(x*4.3,y*4.3)*.14+v(x*9,y*9)*.07}
+function generate(kind,life){reset();const a=noise(),m=noise(),f=kind=='islands'?.055:kind=='pangaea'?.026:.034;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,dx=(x/W-.5)*2,dy=(y/H-.5)*2,e=Math.max(Math.abs(dx),Math.abs(dy)),d=Math.hypot(dx,dy);
+  let h=a(x*f,y*f)-Math.max(0,e-.72)*1.5;if(kind=='pangaea')h+=.2-d*.34;if(kind=='flat'){tile[i]=e>.9?WATER:GRASS;continue}if(kind=='ocean')h=0;
+  const cold=y<14+a(x*.08,9)*14&&h>.47;
+  tile[i]=h<.39?DEEP:h<.46?WATER:h<.49?SAND:h<.64?(cold?SNOW:GRASS):h<.7?HILL:h<.79?MOUNT:SNOW;
+  const w=m(x*.07,y*.07);if((tile[i]==GRASS||cold&&tile[i]==SNOW)&&w>.52&&R()<(w-.45)*4)obj[i]=cold||y<36?PINE:TREE}
+ const A=['เอเธ','มิรา','โซลา','นารา','เวลา','ออโร'],B=['เรีย','วิน','เทีย','ดิส','นา'];wname='โลก'+pick(A)+pick(B);
+ if(life)populate();ver++;redrawAll()}
+function populate(){const spots=[];for(let r=0;r<4;r++)for(let n=0;n<2;n++){for(let q=0;q<900;q++){const x=8+ri(W-16),y=8+ri(H-16),far=q<600?26:12;if(tile[idx(x,y)]!=GRASS||spots.some(s=>Math.hypot(s[0]-x,s[1]-y)<far))continue;let g=0;for(let a=-4;a<5;a++)for(let b=-4;b<5;b++)g+=tile[idx(x+a,y+b)]==GRASS;if(g<60)continue;spots.push([x,y]);for(let j=0;j<7;j++)spawn(r,x+R(),y+R(),14+ri(12));break}}
+ for(let q=0,c=0;q<4000&&c<60;q++){const x=ri(W),y=ri(H);if(tile[idx(x,y)]==GRASS){spawn(c<48?4:5,x+.5,y+.5,3);c++}}}
+// ---------- สิ่งมีชีวิต ----------
+function spawn(t,x,y,age=0,v=0){if(units.length>=1400)return;const s=spec(t),u={id:nid++,t,x,y,rx:x,ry:y,hp:s.hp,m:s.hp,age,v,j:'',w:0,tx:-1,ty:-1,c:0,k:0,sick:0,f:1,e:null,nm:t<4?pick(s.p):s.n,lv:1};units.push(u);return u}
+const G=8,GW=W/G,GH=H/G;let grid=Array.from({length:GW*GH},()=>[]);
+function regrid(){for(const g of grid)g.length=0;for(const u of units){const c=grid[(Math.min(H-1,Math.max(0,u.y))/G|0)*GW+(Math.min(W-1,Math.max(0,u.x))/G|0)];c.push(u)}}
+function near(x,y,r,fn){const a=Math.max(0,(x-r)/G|0),b=Math.min(GW-1,(x+r)/G|0),c=Math.max(0,(y-r)/G|0),d=Math.min(GH-1,(y+r)/G|0);for(let j=c;j<=d;j++)for(let i=a;i<=b;i++)for(const u of grid[j*GW+i])if(u.hp>0){const q=(u.x-x)**2+(u.y-y)**2;if(q<=r*r)fn(u,q)}}
+const kOf=u=>u.v&&V.get(u.v)?.k||0;
+function hostile(a,b){if(a.t==b.t&&a.t>3)return false;if(a.t==4)return false;if(a.t==5)return b.t==4||b.t<4;if(a.t>5)return true;if(b.t>4)return true;if(b.t==4)return false;const p=kOf(a),q=kOf(b);return p&&q&&p!=q&&!!K.get(p)?.war[q]}
+function go(u,x,y,s){const dx=x-u.x,dy=y-u.y,d=Math.hypot(dx,dy);if(d<s+.05)return 1;const vx=dx/d*s,vy=dy/d*s;if(Math.abs(dx)>.1)u.f=dx<0?-1:1;
+ if(u.t==7||ok(u.x+vx,u.y+vy)){u.x+=vx;u.y+=vy}else if(ok(u.x+vx,u.y)&&Math.abs(vx)>s*.3)u.x+=vx;else if(ok(u.x,u.y+vy)&&Math.abs(vy)>s*.3)u.y+=vy;else return -1;return 0}
+function roam(u,s,r=6){if(u.tx<0){if(R()<.03){const x=u.x+(R()-.5)*2*r,y=u.y+(R()-.5)*2*r;if(u.t==7?inb(x,y):ok(x,y)){u.tx=x;u.ty=y}}}else if(go(u,u.tx,u.ty,s))u.tx=-1}
+// แผนที่ระยะทางของหมู่บ้าน ใช้เดินทางไกล
+let bud=0;const queue=new Int32Array(N);
+function field(v){if(v.fd&&(v.fv==ver||bud<=0))return v.fd;bud--;v.fv=ver;const f=v.fd||(v.fd=new Uint16Array(N));f.fill(65535);let h=0,t=0,s=idx(v.x,v.y);f[s]=0;queue[t++]=s;while(h<t){const i=queue[h++],x=i%W,d=f[i]+1;const p=j=>{if(f[j]==65535&&walk[tile[j]]){f[j]=d;queue[t++]=j}};x&&p(i-1);x<W-1&&p(i+1);i>=W&&p(i-W);i<N-W&&p(i+W)}return f}
+function travel(u,v,s){const f=field(v),i=idx(u.x,u.y);if(f[i]==65535)return -1;if(f[i]<2)return 1;let b=i,x=i%W;for(const j of [x?i-1:i,x<W-1?i+1:i,i-W,i+W])if(j>=0&&j<N&&f[j]<f[b])b=j;const r=go(u,b%W+.5,(b/W|0)+.5,s);return r<0?(u.x=x+.5,u.y=(i/W|0)+.5,0):0}
+function hurt(u,d,by){if(u.hp<=0)return;u.hp-=d;puff(u.x,u.y-.4,'#c22f2f',2);if(u.hp<=0&&by){by.k++;if(by.k%3==0){by.lv++;by.m+=8;by.hp=Math.min(by.m,by.hp+20)}if(by.t==6&&u.t<4){const z=spawn(6,u.x,u.y);if(z)z.nm='ซอมบี้'+u.nm}if(by.t<4&&by.v&&u.t==4)V.get(by.v).food+=8}}
+function foe(u,r){let b=null,q=1e9;near(u.x,u.y,r,(o,d)=>{if(d<q&&o!=u&&hostile(u,o)){q=d;b=o}});return b}
+function seek(cx,cy,r,test){for(let q=0;q<26;q++){const x=cx+(R()-.5)*2*r|0,y=cy+(R()-.5)*2*r|0;if(inb(x,y)&&test(idx(x,y)))return[x,y]}}
+function live(u){const s=spec(u.t);if((tick+u.id)%60==0){u.age++;if(u.age>s.life*(.85+(u.id%30)/100))u.hp=0;else if(u.hp<u.m)u.hp=Math.min(u.m,u.hp+3);if(u.sick){hurt(u,6);near(u.x,u.y,2.2,o=>{if(!o.sick&&!o.imm&&o.t!=6&&o.t!=7&&R()<.35)o.sick=1});if(R()<.09){u.sick=0;u.imm=1}}}
+ if(u.hp<=0)return;const ti=idx(u.x,u.y);
+ if(u.t!=7){const t=tile[ti];if(!walk[t]){hurt(u,t==LAVA?8:t==MOUNT?0:.6);const p=seek(u.x,u.y,3,i=>walk[tile[i]]);if(p){const d=Math.hypot(p[0]+.5-u.x,p[1]+.5-u.y)||1;u.x+=(p[0]+.5-u.x)/d*.05;u.y+=(p[1]+.5-u.y)/d*.05}return}if(fire[ti])hurt(u,.7)}
+ if((tick+u.id)%12==0||u.e&&u.e.hp<=0){u.e=u.t==4||u.t<4&&u.age<8?null:foe(u,u.t==7?9:u.t==6?7:5)}
+ const spd=u.t==7?.11:u.t==5?.07:u.t==6?.035:u.age<8&&u.t<4?.045:.055;
+ if(u.e){const e=u.e,d=Math.hypot(e.x-u.x,e.y-u.y);if(d>(u.t==7?4:u.t==2?3.2:1.1)){if(go(u,e.x,e.y,spd*1.15)<0)u.e=null}else if(u.c<=0){u.c=16;u.f=e.x<u.x?-1:1;if(u.t==7){breathe(u,e)}else{if(u.t==2)fx.push({x:u.x,y:u.y-.5,X:e.x,Y:e.y-.4,l:6,c:'#fff3c0'});hurt(e,s.dmg*(.7+R()*.6)+u.lv,u);if(!e.e&&e.t!=4&&e.age>=8)e.e=u}}u.c--;return}
+ u.c--;
+ if(u.t==7){roam(u,spd,26);if(R()<.004&&obj[ti])ignite(ti);return}
+ if(u.t>3){roam(u,spd*.6);if(u.t==4&&u.age>2&&R()<.0009){let n=0;near(u.x,u.y,7,o=>n+=o.t==4);if(n<7)spawn(4,u.x,u.y)}if(u.t==5&&u.k>1&&R()<.0012){u.k=0;spawn(5,u.x,u.y)}return}
+ // ชาวบ้าน
+ const v=V.get(u.v);if(!v){u.v=0;settle(u,spd);return}
+ if(u.age<8){roamHome(u,v,spd,4);return}
+ if(u.j=='army'){const t=V.get(u.g);if(!t||t.k==v.k||!K.get(v.k).war[t.k]){u.j='';return}const r=travel(u,t,spd);if(r<0)u.j='';else if(Math.hypot(u.x-t.x,u.y-t.y)<5){t.siege=(t.siege||0)+1;t.by=v.k;roam(u,spd,2);if(R()<.004){const p=seek(t.x,t.y,5,i=>obj[i]==HOUSE);p&&ignite(idx(...p))}}return}
+ if(u.j=='settle'){if(go(u,u.gx+.5,u.gy+.5,spd)){const near=[...V.values()].some(o=>Math.hypot(o.x-u.x,o.y-u.y)<12&&o.id!=u.v),vv=[...V.values()].find(o=>o.k==v.k&&o.id!=v.id&&Math.hypot(o.x-u.x,o.y-u.y)<8);if(vv)u.v=vv.id;else if(!near&&tile[idx(u.x,u.y)]==GRASS)found(u,v.k);u.j=''}return}
+ if(u.j=='back'){const r=Math.hypot(v.x-u.x,v.y-u.y)<6?go(u,v.x+.5,v.y+1,spd):travel(u,v,spd);if(r){if(r>0)v[u.res]+=u.amt;u.j='';u.w=20}return}
+ if(u.j){if(u.w>0){if(--u.w%16==0)puff(u.gx+.5,u.gy+.3,u.j=='wood'?'#b98a54':u.j=='stone'?'#c9c5cc':'#f0d264',2);if(!u.w){const i=idx(u.gx,u.gy);if(u.j=='wood'){if(obj[i]==TREE||obj[i]==PINE){setO(i,0);u.res='wood';u.amt=4}else{u.j='';return}}else if(u.j=='stone'){u.res='stone';u.amt=3}else{u.res='food';u.amt=obj[i]==FARM?9:4}u.j='back'}return}
+  const d=Math.hypot(u.gx+.5-u.x,u.gy+.5-u.y);if(d<1.3)u.w=u.j=='farm'?50:70;else if(go(u,u.gx+.5,u.gy+.5,spd)<0)u.j='';return}
+ if(u.w>0){u.w--;roamHome(u,v,spd,5);return}
+ u.w=30+ri(50);const n=v.pop||1,want=v.food<n*2.5?'farm':v.wood<14?'wood':v.stone<12&&R()<.4?'stone':R()<.5?'farm':'wood';
+ const p=want=='farm'?(v.farms?.length&&R()<.85?(i=>[i%W,i/W|0])(pick(v.farms)):seek(v.x,v.y,8,i=>tile[i]==GRASS&&!obj[i])):want=='wood'?seek(v.x,v.y,13,i=>obj[i]==TREE||obj[i]==PINE):seek(v.x,v.y,14,i=>tile[i]==HILL||tile[i]==MOUNT);
+ if(p){u.j=want;u.gx=p[0];u.gy=p[1];u.w=0}}
+function roamHome(u,v,s,r){if(Math.hypot(u.x-v.x,u.y-v.y)>r+5){if(travel(u,v,s)<0){u.v=0}u.tx=-1}else roam(u,s*.7,r)}
+function settle(u,s){if((tick+u.id)%40==0){let b=null,q=20;for(const v of V.values())if(v.r==u.t){const d=Math.hypot(v.x-u.x,v.y-u.y);if(d<q&&field(v)[idx(u.x,u.y)]<60){q=d;b=v}}if(b){u.v=b.id;return}if(u.age>=8&&[GRASS,SNOW,SAND].includes(tile[idx(u.x,u.y)])&&![...V.values()].some(v=>Math.hypot(v.x-u.x,v.y-u.y)<9)){found(u);return}}roam(u,s)}
+// ---------- หมู่บ้านและอาณาจักร ----------
+function found(u,k){const r=RACES[u.t];let kd=K.get(k);const nm=pick(r.a)+pick(r.b);if(!kd){const used=[...K.values()].map(o=>o.c),free=KC.filter(c=>!used.includes(c));kd={id:nid++,r:u.t,n:nm,c:pick(free.length?free:KC),rel:{},war:{},born:year(),king:u.nm};K.set(kd.id,kd);say('ก่อตั้งอาณาจักร'+nm+' ('+r.n+')',u.x,u.y)}
+ const v={id:nid++,k:kd.id,r:u.t,x:u.x|0,y:u.y|0,n:nm,food:26,wood:12,stone:0,houses:[],farms:[],pop:1,t0:tick};V.set(v.id,v);setO(idx(v.x,v.y),0);u.v=v.id;claim(v,v.x,v.y,4);return v}
+function claim(v,cx,cy,r){for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++)if(inb(x,y)&&(x-cx)**2+(y-cy)**2<=r*r+1){const i=y*W+x;if(!own[i]&&tile[i]>WATER)own[i]=v.id}terrDirty=true}
+function fall(v){for(let i=0;i<N;i++)if(own[i]==v.id){own[i]=0;if(obj[i]==HOUSE)setO(i,RUIN);if(obj[i]==FARM)setO(i,0)}V.delete(v.id);terrDirty=true;const k=K.get(v.k);if(k&&![...V.values()].some(o=>o.k==v.k))endK(k,v)}
+function endK(k,v){K.delete(k.id);for(const o of K.values()){delete o.war[k.id];delete o.rel[k.id]}say('อาณาจักร'+k.n+'ล่มสลาย',v.x,v.y)}
+function count(){for(const v of V.values()){v.pop=0;v.adult=0}for(const u of units){const v=V.get(u.v);if(v&&u.hp>0){v.pop++;if(u.age>=8)v.adult++}}}
+function townTick(v){if(!v.pop){fall(v);return}if(!walk[tile[idx(v.x,v.y)]]){fall(v);return}
+ v.houses=v.houses.filter(i=>obj[i]==HOUSE&&own[i]==v.id);v.farms=v.farms.filter(i=>obj[i]==FARM&&own[i]==v.id);
+ v.food-=v.pop*.14;if(v.food<0){v.food=0;if(R()<.3){const u=units.find(u=>u.v==v.id&&u.hp>0);u&&hurt(u,12)}}
+ const cap=6+v.houses.length*4;
+ if(v.pop<cap&&v.food>v.pop*1.2&&v.adult>1&&R()<.55){v.food-=4;spawn(v.r,v.x+.5+R(),v.y+1,0,v.id)}
+ const spot=()=>{const r=3+Math.sqrt(v.houses.length+v.farms.length)*1.1;return seek(v.x,v.y,r+1,i=>(own[i]==v.id)&&!obj[i]&&!fire[i]&&[GRASS,SAND,SNOW,BURNT].includes(tile[i])&&Math.abs(i%W-v.x)+Math.abs((i/W|0)-v.y)>2)};
+ if(v.farms.length<v.pop*.45){const p=spot();if(p){const i=idx(...p);setO(i,FARM);v.farms.push(i)}}
+ if(v.wood>=10&&v.pop>cap-5&&v.houses.length<30){const p=spot();if(p){const i=idx(...p);v.wood-=10;setO(i,HOUSE);v.houses.push(i);claim(v,p[0],p[1],4)}}
+ if(v.pop>=20&&v.adult>9&&V.size<44&&R()<.07){const f=field(v),s=seek(v.x,v.y,30,i=>tile[i]==GRASS&&!own[i]&&f[i]<70&&f[i]>13);if(s&&![...V.values()].some(o=>Math.hypot(o.x-s[0],o.y-s[1])<13)){let n=0;for(const u of units)if(u.v==v.id&&u.age>=8&&!u.e&&n<4){n++;u.j='settle';u.gx=s[0];u.gy=s[1]}}}
+ // การยึดเมือง
+ if(v.siege>25){let d=0;near(v.x,v.y,6,o=>{if(o.v==v.id&&o.age>=8)d++});if(d<2&&K.has(v.by)){const old=K.get(v.k),nw=K.get(v.by);v.k=v.by;say(nw.n+'ยึดเมือง'+v.n+'จาก'+old.n,v.x,v.y);terrDirty=true;if(![...V.values()].some(o=>o.k==old.id))endK(old,v)}}v.siege=0;
+ const k=K.get(v.k),en=Object.keys(k.war);if(en.length&&v.adult>5&&R()<.3){const f=field(v);let b=null,q=200;for(const o of V.values())if(k.war[o.k]){const d=f[idx(o.x,o.y)];if(d<q){q=d;b=o}}if(b){let n=v.adult*.55|0;for(const u of units)if(n>0&&u.v==v.id&&u.age>=8){if(u.j!='army'){u.j='army';u.g=b.id}n--}}}}
+function war(a,b){if(a==b||a.war[b.id])return;a.war[b.id]=b.war[a.id]=year();const v=[...V.values()].find(o=>o.k==b.id);say(a.n+'ประกาศสงครามกับ'+b.n,v?.x,v?.y)}
+function peace(a,b){if(!a.war[b.id])return;delete a.war[b.id];delete b.war[a.id];a.rel[b.id]=b.rel[a.id]=20;say(a.n+'ทำสัญญาสันติภาพกับ'+b.n)}
+function kDist(a,b){let q=999;for(const p of V.values())if(p.k==a.id)for(const r of V.values())if(r.k==b.id)q=Math.min(q,Math.hypot(p.x-r.x,p.y-r.y));return q}
+function politics(){const L=[...K.values()];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(a.war[b.id]){if(year()-a.war[b.id]>25&&R()<.12)peace(a,b);continue}if(kDist(a,b)>55)continue;let r=(a.rel[b.id]||0)+(R()*9-4.7)+(a.r==b.r?.8:-.5)-(a.r==1||b.r==1?.8:0);r=Math.max(-100,Math.min(100,r));a.rel[b.id]=b.rel[a.id]=r;if(r<-55&&R()<.2)war(a,b)}
+ for(const k of L){const vs=[...V.values()].filter(v=>v.k==k.id);if(vs.length>4&&R()<.015){const v=vs[vs.length-1],free=KC.filter(c=>!L.some(o=>o.c==c)),n={id:nid++,r:v.r,n:v.n,c:pick(free.length?free:KC),rel:{},war:{},born:year(),king:pick(RACES[v.r].p)};K.set(n.id,n);v.k=n.id;for(const o of vs)if(o!=v&&o!=vs[0]&&Math.hypot(o.x-v.x,o.y-v.y)<30)o.k=n.id;for(const o of V.values())if(o.k==n.id){o.food+=60;for(const u of units)if(u.v==o.id&&u.j=='army')u.j=''}terrDirty=true;say(v.n+'ก่อกบฏแยกจาก'+k.n,v.x,v.y);war(k,n)}}}
+// ---------- พลังและภัยพิบัติ ----------
+function setT(i,t){if(tile[i]==t)return;tile[i]=t;ver++;if(t<=WATER||t==LAVA||t==MOUNT){obj[i]=0;fire[i]=0;if(own[i]){own[i]=0;terrDirty=true}}else if(obj[i]==FARM&&t!=GRASS)obj[i]=0;mark(i)}
+function setO(i,o){if(obj[i]!=o){obj[i]=o;mark(i)}}
+function ignite(i){if(tile[i]>WATER&&tile[i]!=LAVA&&tile[i]!=MOUNT&&!fire[i])fire[i]=obj[i]==HOUSE?22:obj[i]?14:5}
+function disk(cx,cy,r,fn){cx|=0;cy|=0;for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++)if(inb(x,y)&&(x-cx)**2+(y-cy)**2<=r*r+.8)fn(y*W+x,Math.hypot(x-cx,y-cy))}
+function puff(x,y,c,n,p=.06){if(parts.length>600||quiet)return;while(n--)parts.push({x,y,vx:(R()-.5)*p*2,vy:-R()*p,l:14+ri(18),c})}
+function boom(x,y,r,d){disk(x,y,r,(i,q)=>{if(obj[i])setO(i,0);if(tile[i]>WATER&&q<r*.35)setT(i,R()<.3?LAVA:BURNT);else if(tile[i]>WATER&&tile[i]!=MOUNT||tile[i]==MOUNT&&q<r*.6)setT(i,BURNT);if(q>r*.6)R()<.35&&ignite(i)});regrid();near(x,y,r+1.5,u=>hurt(u,d*(1-Math.hypot(u.x-x,u.y-y)/(r+3))));puff(x,y,'#ffb02e',40,.35);puff(x,y,'#5b524d',30,.25);shake=calm?0:Math.min(14,r*1.6);snd(r>6?1.4:.7,120)}
+function bolt(x,y){bolts.push({x,y,l:9,s:Array.from({length:7},()=>(R()-.5)*2)});disk(x,y,1,i=>ignite(i));regrid();near(x,y,1.8,u=>hurt(u,60));if(!calm)flash=.35;snd(.35,900)}
+function quake(x,y){shake=calm?0:16;snd(1.6,70);let a=R()*6.28,px=x,py=y;for(let s=0;s<36;s++){a+=(R()-.5)*.9;px+=Math.cos(a);py+=Math.sin(a);if(!inb(px,py))break;const i=idx(px,py);if(tile[i]>WATER)setT(i,R()<.18?LAVA:R()<.4?WATER:HILL)}disk(x,y,14,i=>{if(obj[i]==HOUSE&&R()<.6)setO(i,RUIN);if((obj[i]==TREE)&&R()<.2)setO(i,0)});near(x,y,14,u=>hurt(u,ri(30)))}
+function breathe(u,e){for(let q=0;q<7;q++){const a=q/6,x=u.x+(e.x-u.x)*a,y=u.y+(e.y-u.y)*a;puff(x,y,pick(['#ff6a1f','#ffd23e']),4,.12);if(inb(x,y)&&q>2)ignite(idx(x,y))}near(e.x,e.y,1.6,o=>o!=u&&hurt(o,45,u))}
+function env(){// ไฟ ลาวา ป่า
+ for(let i=tick%4;i<N;i+=4){if(fire[i]){const x=i%W;if(R()<.35)puff(x+R(),(i/W|0)+.2,pick(['#ff6a1f','#ffd23e','#57504c']),1);for(const j of [x?i-1:i,x<W-1?i+1:i,i-W,i+W])if(j>=0&&j<N&&!fire[j]&&(obj[j]&&obj[j]!=RUIN?R()<.05:tile[j]==GRASS&&R()<.006))ignite(j);if(!--fire[i]){if(obj[i])setO(i,obj[i]==HOUSE?RUIN:0);if(tile[i]==GRASS)setT(i,BURNT)}}
+  else if(tile[i]==LAVA){const x=i%W;if(R()<.004){setT(i,HILL);continue}for(const j of [x?i-1:i,x<W-1?i+1:i,i-W,i+W])if(j>=0&&j<N){if(tile[j]<=WATER&&R()<.05){setT(i,HILL);break}ignite(j)}}}
+ for(let q=0;q<14;q++){const i=ri(N);if(tile[i]==BURNT&&!fire[i]&&R()<.5)setT(i,GRASS);else if(obj[i]==RUIN&&R()<.2)setO(i,0);else if(tile[i]==GRASS&&!obj[i]&&!own[i]&&R()<.12){const j=i+pick([-1,1,-W,W]);if(obj[j]==TREE||obj[j]==PINE)setO(i,obj[j])}else if(tile[i]==GRASS&&!obj[i]&&own[i]&&R()<.05){const j=i+pick([-1,1,-W,W]);if(obj[j]==TREE)setO(i,TREE)}}}
+function step(){tick++;bud=2;regrid();for(const u of units)if(u.hp>0)live(u);if(tick%10==0){let d=0;for(const u of units)if(u.hp<=0)d++;if(d)units=units.filter(u=>u.hp>0)}
+ env();
+ if(tick%30==0){count();for(const v of [...V.values()])if(V.has(v.id)&&K.has(v.k))townTick(v)}
+ if(tick%60==0){politics();if(K.size&&units.filter(u=>u.t==4).length<14){const x=ri(W),y=ri(H),i=y*W+x;if(tile[i]==GRASS&&!own[i])for(let q=0;q<3;q++)spawn(4,x+.5,y+.5,3)}}
+ for(const t of tors){t.l--;t.a+=(R()-.5)*.4;t.x+=Math.cos(t.a)*.09;t.y+=Math.sin(t.a)*.09;if(!inb(t.x,t.y)){t.l=0;continue}disk(t.x,t.y,2,i=>{if(obj[i]&&R()<.25)setO(i,0);fire[i]=0});near(t.x,t.y,2.6,u=>{u.x=Math.max(1,Math.min(W-2,u.x+(R()-.5)*1.2));u.y=Math.max(1,Math.min(H-2,u.y+(R()-.5)*1.2));hurt(u,1.4)});puff(t.x,t.y,'#cfd6d8',2,.2)}tors=tors.filter(t=>t.l>0);
+ for(const m of meteors)if(--m.l<=0)boom(m.x,m.y,m.r,m.d);meteors=meteors.filter(m=>m.l>0)}
+// ---------- วาดภาพ ----------
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},gc=mk(W*T,H*T),oc=mk(W*T,H*T),tc=mk(W*T,H*T),g=gc.getContext('2d'),o=oc.getContext('2d'),tt=tc.getContext('2d');
+const hash=(i,n)=>((i*2654435761+n*40503)>>>0)%1000/1000;let dirty=new Set;
+function mark(i){dirty.add(i)}
+const px=(c,col,x,y,w=1,h=1)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+function ground(c,i,X,Y){const t=tile[i],C=COL[t],x=i%W,y=i/W|0;px(c,C[(x+y)&1&&t!=MOUNT?1:0],X,Y,T,T);
+ for(let q=0;q<3;q++){const a=hash(i,q)*7|0,b=hash(i,q+9)*7|0;px(c,t==GRASS?(q?'#84c455':'#588f35'):t==LAVA?'#ffe06a':C[1],X+a,Y+b,t==GRASS?1:2,t==GRASS?2:1)}
+ if(t==GRASS&&hash(i,40)<.05){px(c,pick(['#fff','#ffd84d','#f48fb0']),X+3,Y+3,2,2)}
+ if(t==MOUNT){px(c,'#8f8b95',X+1,Y+1,3,6);px(c,'#a9a5ae',X+2,Y,2,3);px(c,'#4c4952',X+5,Y+2,3,6);const u=y&&tile[i-W];if(u==MOUNT||u==SNOW)px(c,'#dfe7ea',X+2,Y,3,1)}
+ if(t==HILL){px(c,'#aba57c',X+1,Y+2,4,1);px(c,'#746e50',X+2,Y+5,5,1)}
+ const w=j=>j>=0&&j<N&&tile[j]<=WATER;
+ if(t<=WATER){const f=(j)=>j>=0&&j<N&&tile[j]>WATER;if(y&&f(i-W))px(c,'#a7dbe2',X,Y,T,2);if(f(i+W))px(c,'#8acbd8',X,Y+T-1,T,1);if(x&&f(i-1))px(c,'#8acbd8',X,Y,1,T);if(x<W-1&&f(i+1))px(c,'#8acbd8',X+T-1,Y,1,T)}
+ else if(t!=SAND&&t!=LAVA&&w(i+W))px(c,t==SNOW?'#a9c3cf':'#6b4f33',X,Y+T-2,T,2)}
+function thing(c,i,X,Y){const k=obj[i];if(!k)return;const s=hash(i,3)*2|0;
+ if(k==TREE){px(c,'#1d3a1d55',X+1,Y+6,6,2);px(c,'#6b4426',X+3,Y+4,2,3);px(c,'#2f6b2c',X+1,Y-2+s,6,6);px(c,'#2f6b2c',X,Y-1+s,8,4);px(c,'#458c38',X+1,Y-2+s,4,3);px(c,'#64ad4a',X+2,Y-2+s,2,1)}
+ if(k==PINE){px(c,'#5a3a24',X+3,Y+5,2,2);px(c,'#1f5247',X+1,Y+2,6,3);px(c,'#286357',X+2,Y-1,4,3);px(c,'#37786a',X+3,Y-3,2,2);px(c,'#e8f0f2',X+3,Y-3,1,1)}
+ if(k==HOUSE){const v=V.get(own[i]),r=RACES[v?v.r:0];px(c,'#0004',X,Y+6,8,2);px(c,r.wall,X+1,Y+1,6,6);px(c,r.roof,X,Y-1,8,3);px(c,r.roof,X+1,Y-3,6,2);px(c,'#fff3',X+1,Y-3,6,1);px(c,'#3b2519',X+3,Y+4,2,3);px(c,'#ffe08a',X+5,Y+3,1,1)}
+ if(k==FARM){px(c,'#8a5a33',X,Y,8,8);for(let q=0;q<4;q++){px(c,hash(i,5)<.5?'#ecc94f':'#a5c94a',X+q*2,Y+1,1,6)}}
+ if(k==RUIN){px(c,'#6f6660',X+1,Y+3,2,4);px(c,'#574f4a',X+4,Y+5,3,2);px(c,'#7d746d',X+5,Y+2,1,3)}}
+function draw1(i){const x=i%W,y=i/W|0,X=x*T,Y=y*T;ground(g,i,X,Y);if(y)ground(g,i-W,X,Y-T);if(y<H-1)ground(g,i+W,X,Y+T);if(x)ground(g,i-1,X-T,Y);if(x<W-1)ground(g,i+1,X+T,Y);
+ o.save();o.beginPath();o.rect(X,Y-4,T,T+4);o.clip();o.clearRect(X,Y-4,T,T+4);if(y)thing(o,i-W,X,Y-T);thing(o,i,X,Y);if(y<H-1)thing(o,i+W,X,Y+T);o.restore()}
+function redrawAll(){dirty.clear();o.clearRect(0,0,W*T,H*T);for(let i=0;i<N;i++)ground(g,i,i%W*T,(i/W|0)*T);for(let i=0;i<N;i++)thing(o,i,i%W*T,(i/W|0)*T);terrDirty=true}
+function territory(){terrDirty=false;tt.clearRect(0,0,W*T,H*T);const kk=i=>i>=0&&i<N&&own[i]?V.get(own[i])?.k||0:0;for(let i=0;i<N;i++){const k=kk(i);if(!k)continue;const c=K.get(k)?.c;if(!c)continue;const X=i%W*T,Y=(i/W|0)*T;tt.globalAlpha=.2;px(tt,c,X,Y,T,T);tt.globalAlpha=.95;if(kk(i-W)!=k)px(tt,c,X,Y,T,1);if(kk(i+W)!=k)px(tt,c,X,Y+T-1,T,1);if(kk(i-1)!=k)px(tt,c,X,Y,1,T);if(kk(i+1)!=k)px(tt,c,X+T-1,Y,1,T)}tt.globalAlpha=1}
+const cache={};
+function sprite(t,col,fr,kid){const key=t+col+fr+kid;if(cache[key])return cache[key];const c=mk(t==7?26:10,t==7?18:12),x=c.getContext('2d');
+ if(t<4){const r=RACES[t],b=t==3||kid?2:0,big=t==1&&!kid;px(x,'#0004',2,11,6,1);px(x,'#33261f',3+(fr?0:0),9,1,fr?3:2);px(x,'#33261f',6,9,1,fr?2:3);px(x,col,big?1:2,5+b,big?8:6,5-b);px(x,'#0003',2,8,6,1);px(x,r.skin,3,1+b,4,4);px(x,r.hair,3,b,4,2);px(x,r.hair,2,1+b,1,t==2?4:1);px(x,'#1b1310',6,2+b,1,1);px(x,r.skin,big?1:2,7,1,2);
+  if(t==1)px(x,'#fff',5,4+b,1,1);if(t==2)px(x,r.skin,2,2+b,1,1);if(t==3)px(x,r.hair,3,4+b,4,3);if(!kid)px(x,t==1?'#8d6a45':'#dfe5ea',8,4,1,5)}
+ if(t==4){px(x,'#0004',1,11,8,1);px(x,'#fff8ea',1,5,7,5);px(x,'#e3d8c4',1,8,7,2);px(x,'#40332e',7,5,3,3);px(x,'#40332e',2,10,1,fr?1:2);px(x,'#40332e',6,10,1,fr?2:1)}
+ if(t==5){px(x,'#0004',1,11,8,1);px(x,'#6f7681',1,6,7,3);px(x,'#8d95a1',6,4,4,3);px(x,'#6f7681',6,3,1,1);px(x,'#6f7681',0,5,1,3);px(x,'#ffcf3e',8,5,1,1);px(x,'#4c525b',2,9,1,fr?1:3);px(x,'#4c525b',6,9,1,fr?3:1)}
+ if(t==6){px(x,'#0004',2,11,6,1);px(x,'#7fae8a',3,1,4,4);px(x,'#c22f2f',6,2,1,1);px(x,'#5a4a6b',2,5,6,4);px(x,'#7fae8a',7,5,3,1);px(x,'#3c3247',3,9,1,fr?3:2);px(x,'#3c3247',6,9,1,fr?2:3)}
+ if(t==7){px(x,'#b3212b',5,9,13,4);px(x,'#e8874a',7,12,9,1);px(x,'#b3212b',0,10,6,1);px(x,'#b3212b',16,6,3,4);px(x,'#cf3038',17,4,7,4);px(x,'#ffd23e',21,5,1,1);px(x,'#ffe9c4',18,2,1,2);px(x,'#7d1620',8,13,2,3);px(x,'#7d1620',14,13,2,3);if(fr){px(x,'#7d1620',6,1,3,8);px(x,'#97202a',9,3,4,6);px(x,'#97202a',4,0,3,3)}else{px(x,'#7d1620',5,10,9,4);px(x,'#97202a',6,14,6,3)}}
+ return cache[key]=c}
+const cv=$('map'),cx=cv.getContext('2d');let cam={x:W/2,y:H/2,z:4},dpr=1,CW,CH,follow=null,sel=null,curs=null;
+function size(){dpr=Math.min(2,devicePixelRatio||1);CW=innerWidth;CH=innerHeight;cv.width=CW*dpr;cv.height=CH*dpr}
+const toW=(x,y)=>[(x-CW/2)/(cam.z*T)+cam.x,(y-CH/2)/(cam.z*T)+cam.y];
+function clampCam(){const lo=Math.min(CW/(W*T),CH/(H*T))*.8;cam.z=Math.max(lo,Math.min(9,cam.z));cam.x=Math.max(0,Math.min(W,cam.x));cam.y=Math.max(0,Math.min(H,cam.y))}
+function render(now){if(dirty.size>4000)redrawAll();else{for(const i of dirty)draw1(i);dirty.clear()}if(terrDirty)territory();
+ if(follow){if(follow.hp>0){cam.x+=(follow.x-cam.x)*.1;cam.y+=(follow.y-cam.y)*.1}else follow=null}clampCam();
+ const s=cam.z*dpr,sx=(R()-.5)*shake*dpr,sy=(R()-.5)*shake*dpr;shake*=.9;cx.setTransform(1,0,0,1,0,0);px(cx,COL[0][0],0,0,cv.width,cv.height);cx.imageSmoothingEnabled=false;
+ cx.setTransform(s,0,0,s,Math.round(cv.width/2-cam.x*T*s+sx),Math.round(cv.height/2-cam.y*T*s+sy));
+ const [x0,y0]=toW(0,0),[x1,y1]=toW(CW,CH);cx.drawImage(gc,0,0);
+ cx.globalAlpha=.5;for(let q=0;q<90;q++){const i=(q*2711+(now/900+q*.37|0)*1777)%N;if(tile[i]<=WATER)px(cx,'#bfe6ee',i%W*T,(i/W|0)*T+4,5,1)}cx.globalAlpha=1;
+ cx.drawImage(tc,0,0);cx.drawImage(oc,0,0);
+ const fa=Math.max(0,x0|0),fb=Math.min(W,x1+1|0);for(let y=Math.max(0,y0|0);y<Math.min(H,y1+1);y++)for(let x=fa;x<fb;x++){const i=y*W+x;if(fire[i]){const f=(now/120+i|0)%3;px(cx,'#ff5a1c',x*T+1,y*T+1-f,6,6+f);px(cx,'#ffb02e',x*T+2,y*T+3-f,4,4+f);px(cx,'#fff0a0',x*T+3+f%2,y*T+5,2,2)}}
+ for(const v of V.values()){const X=v.x*T,Y=v.y*T,r=RACES[v.r],c=K.get(v.k)?.c||'#fff',n=v.houses.length;px(cx,'#0004',X-4,Y+6,16,3);px(cx,r.wall,X-3,Y-2,14,10);px(cx,r.roof,X-4,Y-5,16,4);px(cx,r.roof,X-1,Y-8,10,3);px(cx,'#3b2519',X+2,Y+3,4,5);if(n>7){px(cx,'#8d8992',X-6,Y-6,4,14);px(cx,'#8d8992',X+10,Y-6,4,14);px(cx,r.roof,X-6,Y-9,4,3);px(cx,r.roof,X+10,Y-9,4,3)}px(cx,'#2a1b14',X+3,Y-16,1,9);px(cx,c,X+4,Y-16+((now/300|0)%2),6,4)}
+ const vis=[];for(const u of units){u.rx+=(u.x-u.rx)*.3;u.ry+=(u.y-u.ry)*.3;if(u.hp>0&&u.rx>x0-2&&u.rx<x1+2&&u.ry>y0-2&&u.ry<y1+2)vis.push(u)}vis.sort((a,b)=>a.ry-b.ry);
+ for(const u of vis){const mv=Math.abs(u.x-u.rx)+Math.abs(u.y-u.ry)>.02,fr=u.t==7?(now/220|0)%2:mv?(now/130+u.id|0)%2:0,c=u.t<4?(u.v&&K.get(kOf(u))?.c||'#a99d8f'):'',im=sprite(u.t,c,fr,u.t<4&&u.age<8?1:0),w=im.width,h=im.height;cx.save();cx.translate(u.rx*T,u.ry*T);if(u==sel?.u){cx.strokeStyle='#fff';cx.lineWidth=1;cx.strokeRect(-6,-11,12,13)}if(u.f<0)cx.scale(-1,1);if(u.t==7){cx.scale(1.6,1.6)}cx.drawImage(im,-w/2,-h+1);cx.restore();if(u.sick)px(cx,'#b4f03c',u.rx*T-1,u.ry*T-14,2,2);if(u.hp<u.m*.95&&cam.z>2){px(cx,'#2a1b14',u.rx*T-4,u.ry*T-13,8,1);px(cx,'#ff5a4a',u.rx*T-4,u.ry*T-13,8*u.hp/u.m,1)}}
+ for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.003;p.l--;px(cx,p.c,p.x*T,p.y*T,2,2)}parts=parts.filter(p=>p.l>0);
+ for(const f of fx){f.l--;cx.strokeStyle=f.c;cx.lineWidth=1;cx.beginPath();cx.moveTo(f.x*T,f.y*T);cx.lineTo(f.X*T,f.Y*T);cx.stroke()}fx=fx.filter(f=>f.l>0);
+ for(const t of tors)for(let q=0;q<9;q++){const w=3+q*2.4;px(cx,q%2?'#c4ccd0cc':'#eef2f3cc',t.x*T-w/2+Math.sin(now/90+q)*3,t.y*T-q*4,w,4)}
+ for(const m of meteors){const X=m.x*T+m.l*4,Y=m.y*T-m.l*7,z=m.r*1.6;for(let q=6;q;q--)px(cx,q>3?'#ff6a1f99':'#ffc23e',X+q*z*.45-z/2,Y-q*z*.75-z/2,z,z);px(cx,'#4d3a35',X-z/2,Y-z/2,z,z);px(cx,'#806157',X-z/2,Y-z/2,z/2,z/2)}
+ for(const b of bolts){b.l--;cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();b.s.forEach((q,n)=>cx.lineTo((b.x+(n==6?0:q))*T,b.y*T-(6-n)*22));cx.stroke()}bolts=bolts.filter(b=>b.l>0);
+ if(curs&&tool.b){cx.strokeStyle='#fff';cx.lineWidth=1.5/cam.z;cx.beginPath();cx.arc((curs[0]|0)*T+4,(curs[1]|0)*T+4,(brush+.6)*T,0,7);cx.stroke()}
+ cx.setTransform(dpr,0,0,dpr,0,0);
+ if(cam.z>1.1){cx.font='500 13px Mitr,sans-serif';cx.textAlign='center';for(const v of V.values()){const X=(v.x+.5-cam.x)*T*cam.z+CW/2,Y=(v.y-cam.y)*T*cam.z+CH/2-19*cam.z;if(X<-50||X>CW+50||Y<0||Y>CH)continue;const s=v.n+' '+v.pop,w=cx.measureText(s).width+12;px(cx,'#1d1410d0',X-w/2,Y-15,w,19);px(cx,K.get(v.k)?.c||'#fff',X-w/2,Y+4,w,3);px(cx,'#fff1d6',0,0,0,0);cx.fillText(s,X,Y-1)}}
+ if(flash>.02){cx.globalAlpha=flash;px(cx,'#fff',0,0,CW,CH);cx.globalAlpha=1;flash*=.8}}
+// ---------- เสียง ----------
+let ac,mute=false;function snd(d,f){if(!ac||mute||quiet)return;const b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(R()*2-1)*(1-i/a.length)**2;const s=ac.createBufferSource(),l=ac.createBiquadFilter(),v=ac.createGain();l.frequency.value=f;v.gain.value=.5;s.buffer=b;s.connect(l).connect(v).connect(ac.destination);s.start()}
+// ---------- เครื่องมือ ----------
+const P={k:'#2a1b14',w:'#ffffff',y:'#ffd23e',o:'#ff7a2b',r:'#d8343a',g:'#79b84a',b:'#4aa3d8',s:'#9aa0aa',d:'#5b524d',f:'#f0b98d',n:'#8a5a33'};
+const ART={hand:'..ww......|..ww......|..wwww....|..wwwwww..|w.wwwwwww.|wwwwwwwww.|.wwwwwwww.|..wwwwwww.|...wwwww..|...wwwww..',bolt:'.....yyy..|....yyy...|...yyy....|..yyyyyy..|.....yyy..|....yyy...|...yyy....|...yy.....|..yy......|..y.......',fire:'....o.....|....oo....|...ooo..o.|.o.oyoo.o.|.ooyyyooo.|ooyyyyyoo.|ooyywyyoo.|ooywwwyoo.|.oywwwyo..|..oooooo..',met:'........yo|......yoo.|....yyoo..|...yyoo...|..dddoo...|.dsddd....|dssdddd...|dsddddd...|.ddddd....|..ddd.....',nuke:'...oooo...|..oyyyyo..|.oyywwyyo.|.oyywwyyo.|..oyyyyo..|....yy....|....oo....|...oyyo...|..oyyyyo..|.oooooooo.',rain:'...ssss...|..swwwss..|.swwwwwss.|sswwwwwsss|ssssssssss|..........|.b..b..b..|b..b..b...|..b..b..b.|.b..b..b..',tor:'ssssssssss|.wwwwwwww.|..ssssssss|..wwwwww..|...sssss..|...wwww...|....sss...|....ww....|...ss.....|....w.....',quake:'gggg.ggggg|ggggk.gggg|nnnkk.nnnn|nnnnkk.nnn|nnnnnk.nnn|nnnnkk.nnn|nnnkk.nnnn|nnnnkk.nnn|nnnnnkknnn|nnnnnnknnn',lava:'....yy....|....oy....|...oyyo...|...doyd...|..ddyodd..|..dooydd..|.dddoyodd.|.ddoyyodd.|dddoyyoddd|ddooyyoodd',sick:'....gg....|.g..gg..g.|..gggggg..|.ggkggggg.|ggggggkggg|gggkgggggg|.ggggkggg.|..gggggg..|.g..gg..g.|....gg....',bless:'..........|.rr...rr..|rrrr.rrrr.|rwrrrrrrr.|rwrrrrrrr.|.rrrrrrr..|..rrrrr...|...rrr....|....r.....|..........',war:'s........s|ss......ss|.ss....ss.|..ss..ss..|...ssss...|....ss....|n..ssss..n|.nss..ssn.|.nn....nn.|n.n....n.n',peace:'......ww..|.w...wwwy.|.ww..www..|.wwwwwww..|..wwwwww..|...wwww...|...www....|..ww..gg..|.....gg...|....g.....',kill:'..wwwwww..|.wwwwwwww.|wwwwwwwwww|wwkkwwkkww|wwkkwwkkww|wwwwkkwwww|.wwwwwwww.|..wwwwww..|..wkwkww..|..wwwwww..'};
+const art=n=>c=>ART[n].split('|').forEach((r,y)=>[...r].forEach((q,x)=>P[q]&&px(c,P[q],x+1,y+1)));
+const tl=(t,ob)=>c=>{px(c,COL[t][0],0,0,12,12);for(let q=0;q<9;q++)px(c,COL[t][1],q*5%11,q*7%11,2,1);if(ob){const s=obj[0],w=own[0];obj[0]=ob;thing(c,0,2,3);obj[0]=s}if(t==MOUNT){px(c,'#a9a5ae',3,2,3,9);px(c,'#4c4952',7,4,3,7);px(c,'#fff',4,1,3,2)}};
+const sp=(t,c)=>x=>{const s=sprite(t,c||'',0,0);x.imageSmoothingEnabled=false;t==7?x.drawImage(s,0,0,26,18,0,1,12,9):x.drawImage(s,1,0)};
+const terr=t=>(x,y)=>disk(x,y,brush,i=>{setT(i,t);if(t!=GRASS&&t!=SNOW&&(obj[i]==TREE||obj[i]==PINE))setO(i,0)});
+const born=t=>(x,y)=>{let n=t==7?1:1+brush;while(n--){const a=x+(R()-.5)*(n?brush:0),b=y+(R()-.5)*(n?brush:0);if(t==7||ok(a,b)){spawn(t,a,b,t<4?14+ri(8):3);puff(a,b,'#fff',4)}}};
+const kAt=(x,y)=>{const v=inb(x,y)&&V.get(own[idx(x,y)]);return v&&K.get(v.k)};
+const TABS=[
+['ภูมิประเทศ',[['น้ำลึก',tl(DEEP),terr(DEEP)],['น้ำตื้น',tl(WATER),terr(WATER)],['ทราย',tl(SAND),terr(SAND)],['ทุ่งหญ้า',tl(GRASS),terr(GRASS)],['ป่าไม้',tl(GRASS,TREE),(x,y)=>disk(x,y,brush,i=>{if([GRASS,SNOW].includes(tile[i])&&!obj[i]&&R()<.4)setO(i,tile[i]==SNOW?PINE:TREE)})],['เนินเขา',tl(HILL),terr(HILL)],['ภูเขา',tl(MOUNT),terr(MOUNT)],['หิมะ',tl(SNOW),terr(SNOW)]],'ลากนิ้วเพื่อระบายพื้น'],
+['สิ่งมีชีวิต',[['มนุษย์',sp(0,KC[1]),born(0)],['ออร์ค',sp(1,KC[0]),born(1)],['เอลฟ์',sp(2,KC[4]),born(2)],['คนแคระ',sp(3,KC[2]),born(3)],['แกะ',sp(4),born(4)],['หมาป่า',sp(5),born(5)],['ซอมบี้',sp(6),born(6)],['มังกร',sp(7),born(7)]],'แตะบนพื้นดินเพื่อปล่อย',1],
+['ภัยพิบัติ',[['สายฟ้า',art('bolt'),bolt],['ไฟ',art('fire'),(x,y)=>disk(x,y,brush,ignite)],['อุกกาบาต',art('met'),(x,y)=>meteors.push({x,y,l:45,r:4,d:170})],['ดาวหางยักษ์',art('nuke'),(x,y)=>meteors.push({x,y,l:70,r:11,d:600})],['ทอร์นาโด',art('tor'),(x,y)=>tors.push({x,y,a:R()*6.3,l:500})],['แผ่นดินไหว',art('quake'),quake],['ลาวา',art('lava'),terr(LAVA)],['โรคระบาด',art('sick'),(x,y)=>near(x,y,brush+1.5,u=>{if(u.t<6)u.sick=1})]],'แตะตำแหน่งที่ต้องการ',1],
+['พลังเทพ',[['ฝน',art('rain'),(x,y)=>{disk(x,y,brush+2,i=>{fire[i]=0;if(tile[i]==BURNT)setT(i,GRASS);if(tile[i]==LAVA)setT(i,HILL)});for(let q=0;q<9;q++)parts.push({x:x+(R()-.5)*(brush+2)*2,y:y-2+(R()-.5)*(brush+2)*2,vx:-.02,vy:.15,l:14,c:'#8fd0f5'})}],['อวยพร',art('bless'),(x,y)=>near(x,y,brush+1.5,u=>{u.sick=0;if(!u.bl){u.bl=1;u.m*=1.5;u.lv+=2}u.hp=u.m;puff(u.x,u.y-1,'#ff8fae',2)})],['ปลุกสงคราม',art('war'),(x,y)=>{const a=kAt(x,y);if(!a)return hint('แตะบนดินแดนของอาณาจักร');const b=[...K.values()].filter(k=>k!=a&&!a.war[k.id]).sort((p,q)=>kDist(a,p)-kDist(a,q))[0];b?war(a,b):hint('ไม่เหลืออาณาจักรให้รบด้วย')}],['สันติภาพ',art('peace'),(x,y)=>{const a=kAt(x,y);if(!a)return hint('แตะบนดินแดนของอาณาจักร');const w=Object.keys(a.war);if(!w.length)hint(a.n+'สงบอยู่แล้ว');for(const i of w)K.has(+i)&&peace(a,K.get(+i))}],['ลบชีวิต',art('kill'),(x,y)=>near(x,y,brush+1,u=>{u.hp=0;puff(u.x,u.y,'#fff',3)})],['รื้อสิ่งปลูกสร้าง',tl(BURNT,RUIN),(x,y)=>disk(x,y,brush,i=>setO(i,0))]],'ใช้พลังช่วยหรือป่วนโลก']];
+const ONCE=new Set(['อุกกาบาต','ดาวหางยักษ์','ทอร์นาโด','แผ่นดินไหว','มังกร','ปลุกสงคราม','สันติภาพ']);
+const HAND={n:'สำรวจ',b:0};let tool=HAND,tab=0,brush=2,hintT;
+function hint(s){$('tip').textContent=s;clearTimeout(hintT);hintT=setTimeout(tip,2500)}
+function tip(){$('tip').textContent=tool==HAND?'ลากเพื่อเลื่อน แตะเพื่อดูข้อมูล':TABS[tab][2]+' ใช้สองนิ้วเพื่อเลื่อนและซูม'}
+function tray(){$('tabs').innerHTML=TABS.map((t,i)=>`<button data-t="${i}" aria-pressed="${i==tab}">${t[0]}</button>`).join('');const box=$('tools');box.innerHTML='';for(const d of [['สำรวจ',art('hand')],...TABS[tab][1]]){const b=document.createElement('button'),c=mk(12,12);d[1](c.getContext('2d'));b.append(c,d[0]);b.setAttribute('aria-pressed',tool.n==d[0]);if(d[0].length>11)b.style.flexBasis='112px';b.onclick=()=>{tool=d[2]?{n:d[0],fn:d[2],b:!ONCE.has(d[0])&&d[0]!='สายฟ้า',once:ONCE.has(d[0]),slow:TABS[tab][3]}:HAND;for(const q of box.children)q.setAttribute('aria-pressed',q==b);tip()};box.append(b)}tip()}
+$('tabs').onclick=e=>{const t=e.target.dataset.t;if(t!=null){tab=+t;tool=HAND;tray();$('tools').scrollLeft=0}};
+$('sz').onclick=e=>{const b=e.target.dataset.b;if(b!=null){brush=+b;szs()}};const szs=()=>document.querySelectorAll('#sz button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.b==brush));
+// ---------- การควบคุม ----------
+const pts=new Map;let mode='',last,wait,start,moved,lastUse=0;
+const use=(x,y)=>{if(inb(x,y)){regrid();tool.fn(x,y)}};
+function stroke(e){const p=toW(e.clientX,e.clientY);curs=p;if(tool.once)return;const t=performance.now();if(tool.slow&&tool.n!='ลาวา'&&tool.n!='ไฟ'&&t-lastUse<130)return;lastUse=t;const d=Math.hypot(p[0]-last[0],p[1]-last[1]),n=tool.slow?1:Math.max(1,Math.ceil(d/Math.max(1,brush)));for(let q=1;q<=n;q++)use(last[0]+(p[0]-last[0])*q/n,last[1]+(p[1]-last[1])*q/n);last=p}
+function begin(e){mode='paint';last=toW(e.clientX,e.clientY);curs=last;lastUse=performance.now();use(...last)}
+cv.onpointerdown=e=>{if(!ac)try{ac=new (window.AudioContext||webkitAudioContext)}catch{}ac?.resume?.();$('dlg').hidden=true;try{cv.setPointerCapture(e.pointerId)}catch{}pts.set(e.pointerId,e);moved=0;start=e;
+ if(pts.size==2){clearTimeout(wait);mode='pinch';return}if(pts.size>2)return;
+ if(tool==HAND||e.button>0){mode='pan';return}if(e.pointerType=='touch'){mode='wait';wait=setTimeout(()=>{if(mode=='wait')begin(e)},90)}else begin(e)};
+cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o){curs=toW(e.clientX,e.clientY);return}
+ const dx=e.clientX-o.clientX,dy=e.clientY-o.clientY;
+ if(mode=='pinch'&&pts.size==2){const a=[...pts.values()],m0=[(a[0].clientX+a[1].clientX)/2,(a[0].clientY+a[1].clientY)/2],d0=Math.hypot(a[0].clientX-a[1].clientX,a[0].clientY-a[1].clientY);pts.set(e.pointerId,e);const b=[...pts.values()],m1=[(b[0].clientX+b[1].clientX)/2,(b[0].clientY+b[1].clientY)/2],d1=Math.hypot(b[0].clientX-b[1].clientX,b[0].clientY-b[1].clientY);const w=toW(...m0);follow=null;cam.z*=d1/(d0||1);clampCam();const n=toW(...m1);cam.x+=w[0]-n[0];cam.y+=w[1]-n[1];return}
+ pts.set(e.pointerId,e);moved+=Math.abs(dx)+Math.abs(dy);
+ if(mode=='pan'){if(moved>6){follow=null;cam.x-=dx/(cam.z*T);cam.y-=dy/(cam.z*T)}}
+ else if(mode=='wait'&&moved>8){clearTimeout(wait);begin(start)}else if(mode=='paint')stroke(e)};
+const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);clearTimeout(wait);if(e.type=='pointerup'){if(mode=='wait')begin(e);if(mode=='pan'&&moved<=6)inspect(...toW(e.clientX,e.clientY))}if(e.pointerType=='touch')curs=null;mode=pts.size?'none':''};cv.onpointerup=up;cv.onpointercancel=up;cv.oncontextmenu=e=>e.preventDefault();
+cv.addEventListener('wheel',e=>{e.preventDefault();const w=toW(e.clientX,e.clientY);cam.z*=Math.exp(-e.deltaY*.0015);clampCam();const n=toW(e.clientX,e.clientY);cam.x+=w[0]-n[0];cam.y+=w[1]-n[1]},{passive:false});
+const keys={};onkeydown=e=>{if(e.target.tagName=='BUTTON'&&(e.key==' '||e.key=='Enter'))return;keys[e.code]=1;if(e.code=='Space'){setSpeed(speed?0:1);e.preventDefault()}if(e.key=='Escape'){$('dlg').hidden=true;closeCard()}};onkeyup=e=>keys[e.code]=0;onblur=()=>{for(const k in keys)keys[k]=0};
+function setSpeed(s){speed=s;document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s==s))}
+$('speeds').onclick=e=>{const s=e.target.dataset.s;if(s!=null)setSpeed(+s)};
+// ---------- หน้าต่างข้อมูล ----------
+function inspect(x,y){regrid();let b=null,q=9;near(x,y+.4,2,(u,d)=>{if(d<q){q=d;b=u}});const v=inb(x,y)&&V.get(own[idx(x,y)]);sel=b?{u:b}:v?{v}:null;$('card').hidden=!sel;card()}
+const JOB={wood:'ตัดไม้',stone:'ขุดหิน',farm:'หาอาหาร',back:'ขนของกลับเมือง',army:'ออกรบ',settle:'ไปตั้งเมืองใหม่'};
+function closeCard(){sel=null;follow=null;$('card').hidden=true}
+function card(){if(!sel)return;const u=sel.u,v=sel.v;if(u){const t=V.get(u.v),k=t&&K.get(t.k);$('ch').textContent=u.nm;$('cp').textContent=(u.t<4?RACES[u.t].n:BEAST[u.t].n)+' อายุ '+u.age+' ปี'+(u.hp<=0?'\nเสียชีวิตแล้ว':`\nพลังชีวิต ${Math.ceil(u.hp)}/${Math.round(u.m)}  ระดับ ${u.lv}\nสังหาร ${u.k}${u.sick?'\nกำลังป่วย':''}`)+(k?`\nเมือง${t.n} อาณาจักร${k.n}\n${u.e?'กำลังต่อสู้':u.age<8?'ยังเป็นเด็ก':JOB[u.j]||'พักผ่อน'}`:'');$('cf').hidden=u.hp<=0;$('cf').textContent=follow==u?'หยุดติดตาม':'ติดตาม'}
+ else{const k=K.get(v.k);$('cf').hidden=true;$('ch').textContent='เมือง'+v.n;if(!V.has(v.id)||!k){$('cp').textContent='เมืองนี้ล่มสลายแล้ว';return}const w=Object.keys(k.war).map(i=>K.get(+i)?.n).filter(Boolean);$('cp').textContent=`อาณาจักร${k.n} (${RACES[v.r].n})\nประชากร ${v.pop}  บ้าน ${v.houses.length}  นา ${v.farms.length}\nอาหาร ${v.food|0}  ไม้ ${v.wood}  หิน ${v.stone}\n${w.length?'ทำสงครามกับ '+w.join(', '):'อยู่ในความสงบ'}`}}
+$('cx').onclick=closeCard;$('cf').onclick=()=>{follow=follow==sel?.u?null:sel?.u;card()};
+const el=(t,s,c)=>{const e=document.createElement(t);if(s!=null)e.textContent=s;if(c)e.className=c;return e};
+const btn=(s,f)=>{const b=el('button',s);b.onclick=f;return b};
+const fly=(x,y)=>{follow=null;cam.x=x;cam.y=y;cam.z=Math.max(cam.z,3);$('dlg').hidden=true};
+$('bK').onclick=()=>{const d=$('dlg');if(!d.hidden&&d.dataset.w=='k'){d.hidden=true;return}d.dataset.w='k';d.hidden=false;d.scrollTop=0;count();const L=[...K.values()].map(k=>{const vs=[...V.values()].filter(v=>v.k==k.id);return{k,vs,p:vs.reduce((a,v)=>a+v.pop,0)}}).sort((a,b)=>b.p-a.p);d.replaceChildren(el('h2','อาณาจักร'));if(!L.length)d.append(el('p','ยังไม่มีอาณาจักร ลองปล่อยมนุษย์ลงบนทุ่งหญ้า'));for(const {k,vs,p} of L){const b=btn('',()=>vs[0]&&fly(vs[0].x,vs[0].y));b.className='kg';const i=el('i');i.style.background=k.c;const s=el('span',k.n);const w=Object.keys(k.war).map(q=>K.get(+q)?.n).filter(Boolean);s.append(el('small',`${RACES[k.r].n} ${vs.length} เมือง ตั้งปีที่ ${k.born}`+(w.length?' รบกับ '+w.join(', '):'')));b.append(i,s,el('span',p+' คน'));d.append(b)}
+ d.append(el('h3','พงศาวดาร'));const u=el('ul');for(const l of log.slice(0,40))u.append(el('li',`ปีที่ ${l.yr}: ${l.s}`));d.append(u,btn('ปิด',()=>d.hidden=true))};
+const LS='god-world-';
+$('bM').onclick=()=>{const d=$('dlg');if(!d.hidden&&d.dataset.w=='m'){d.hidden=true;return}d.dataset.w='m';d.hidden=false;d.scrollTop=0;d.replaceChildren(el('h2','เมนู'),el('h3','สร้างโลกใหม่ (แทนที่โลกปัจจุบัน)'));const r=el('div',null,'row');for(const [n,k,l] of [['ทวีป','cont',1],['หมู่เกาะ','islands',1],['แผ่นดินเดียว','pangaea',1],['ทุ่งราบว่าง','flat',0],['ทะเลว่าง','ocean',0]])r.append(btn(n,()=>{quiet=true;generate(k,l);closeCard();home();quiet=false;d.hidden=true;$('news').textContent='';stat()}));d.append(r,el('h3','ช่องบันทึก (เก็บในเบราว์เซอร์นี้)'));
+ for(const n of [1,2,3]){const w=el('div',null,'row');let s=null;try{s=JSON.parse(localStorage.getItem(LS+n))}catch{}const t=el('span',`ช่อง ${n}: `+(s?`${s.wname} ปีที่ ${1+(s.tick/60|0)}`:'ว่าง'));t.style.cssText='flex:1 1 150px;align-self:center';w.append(t,btn('บันทึก',()=>{t.textContent=save(n)?`ช่อง ${n}: ${wname} ปีที่ ${year()}`:'บันทึกไม่สำเร็จ พื้นที่เบราว์เซอร์ไม่พอหรือถูกปิดไว้'}),btn('โหลด',()=>{let q=null;try{q=JSON.parse(localStorage.getItem(LS+n))}catch{}if(q&&load(q)){closeCard();d.hidden=true;stat()}else t.textContent=`ช่อง ${n}: ว่าง`}));d.append(w)}
+ const o=el('div',null,'row');const m=btn(mute?'เปิดเสียง':'ปิดเสียง',()=>{mute=!mute;m.textContent=mute?'เปิดเสียง':'ปิดเสียง'});o.append(m,btn('ปิดเมนู',()=>d.hidden=true));d.append(o)};
+// ---------- บันทึก ----------
+const enc=a=>{const b=new Uint8Array(a.buffer);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)},dec=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+function pack(){return{v:1,wname,tick,nid,log,cam:{...cam},tile:enc(tile),obj:enc(obj),own:enc(own),fire:enc(fire),units:units.filter(u=>u.hp>0).map(u=>({...u,e:null,x:+u.x.toFixed(2),y:+u.y.toFixed(2),rx:0,ry:0})),V:[...V.values()].map(v=>({...v,fd:undefined,fv:0})),K:[...K.values()]}}
+function load(s){try{if(!s||s.v!=1)return false;const a=dec(s.tile),b=dec(s.obj),c=new Uint16Array(dec(s.own).buffer),f=dec(s.fire);if(a.length!=N||c.length!=N)return false;reset();tile=a;obj=b;own=c;fire=f;wname=s.wname;tick=s.tick;nid=s.nid;log=s.log;units=s.units.map(u=>({...u,rx:u.x,ry:u.y}));for(const v of s.V)V.set(v.id,v);for(const k of s.K)K.set(k.id,k);Object.assign(cam,s.cam);redrawAll();return true}catch{return false}}
+const save=n=>{try{localStorage.setItem(LS+n,JSON.stringify(pack()));return true}catch{return false}};
+// ---------- เริ่มเกม ----------
+function stat(){count();let p=0,a=0;for(const u of units)if(u.hp>0)u.t<4?p++:a++;$('wname').textContent=wname;$('info').textContent=`ปีที่ ${year()}  ชาวโลก ${p}  สัตว์และอสูร ${a}`}
+function home(){let b=null;count();for(const v of V.values())if(!b||v.pop>b.pop)b=v;cam.z=innerWidth<700?2.4:3;cam.x=b?b.x:W/2;cam.y=b?b.y+4:H/2}
+let acc=0,prev=0,ui=0,sv=0;
+function loop(now){const dt=Math.min(100,now-prev);prev=now;acc+=dt*speed/50;const t0=performance.now();while(acc>=1){step();acc--;if(performance.now()-t0>22){acc=0;break}}
+ const m=dt*.02/cam.z*2;if(keys.KeyA||keys.ArrowLeft)cam.x-=m;if(keys.KeyD||keys.ArrowRight)cam.x+=m;if(keys.KeyW||keys.ArrowUp)cam.y-=m;if(keys.KeyS||keys.ArrowDown)cam.y+=m;
+ render(now);if(now-ui>500){ui=now;stat();card()}if(now-sv>20000){sv=now;save('auto')}requestAnimationFrame(loop)}
+function boot(d){size();addEventListener('resize',size);let s=d&&d.tile?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(LS+'auto'))}catch{}
+ reset();if(!load(s)){generate('cont',1);for(let i=0;i<3000;i++)step();home()}
+ tray();szs();setSpeed(1);stat();quiet=false;sv=performance.now();prev=sv;requestAnimationFrame(loop)}
+addEventListener('pagehide',()=>save('auto'));document.addEventListener('visibilitychange',()=>document.hidden&&save('auto'));
+const hot=window.claude?.hot;hot?.snapshot?.(()=>pack());hot?.ready?hot.ready(boot):boot(hot?.data??{});
+window.__g={step,get s(){return{units,V,K,tick,log,tile,obj}},stat,TABS,use:(a,b,x,y)=>{regrid();TABS[a][1][b][2](x,y)},pack,load,cam,generate,center:(x,y,z)=>{cam.x=x;cam.y=y;cam.z=z}};
+}
+</script></body></html>
