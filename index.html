@@ -1,21 +1,39 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2e2a26">
 <title>โลกในกำมือ</title>
-<meta name="claude:search" content="A pixel-art god simulator sandbox game in Thai, in the genre of WorldBox. The player paints land and sea, spawns four races and animals, watches villages grow into kingdoms that go to war, and unleashes disasters such as meteors, tornadoes and plague. Full-screen map with a tool tray at the bottom, playable by touch or mouse.">
+<meta name="claude:search" content="A pixel-art god simulator sandbox game in Thai. The player paints land and sea, spawns four races and animals, watches villages grow into kingdoms that go to war, and unleashes disasters such as meteors, tornadoes and plague. Full-screen map with stone-age themed menus, playable by touch or mouse.">
 <link rel="stylesheet" href="css/style.css">
 </head><body>
 <canvas id="map" aria-label="แผนที่โลก"></canvas>
-<div id="top"><div id="stat" class="box"><h1 id="wname">โลกในกำมือ</h1><span id="info">กำลังสร้างโลก</span></div>
-<div class="row" id="speeds"><button data-s="0" aria-label="หยุดเวลา">หยุด</button><button data-s="1">1x</button><button data-s="3">3x</button><button data-s="8">8x</button><button id="bK">อาณาจักร</button><button id="bM">เมนู</button></div></div>
+
+<header id="top" class="panel" data-vine="2">
+ <div id="stat"><h1 id="wname">โลกในกำมือ</h1><p id="info"></p></div>
+ <div id="ctl"><div id="speeds" role="group" aria-label="ความเร็วเวลา"><button data-s="0" aria-label="หยุดเวลา">หยุด</button><button data-s="1" aria-label="ความเร็ว 1 เท่า">1x</button><button data-s="3" aria-label="ความเร็ว 3 เท่า">3x</button><button data-s="8" aria-label="ความเร็ว 8 เท่า">8x</button></div>
+ <button id="bK">อาณาจักร</button><button id="bM">เมนู</button></div>
+</header>
 <div id="news" aria-live="polite"></div>
-<section id="card" class="box" hidden><h2 id="ch"></h2><p id="cp"></p><div class="row"><button id="cf">ติดตาม</button><button id="cx">ปิด</button></div></section>
-<section id="dlg" class="box" role="dialog" aria-label="หน้าต่างเกม" hidden></section>
-<nav id="tray" class="box"><div id="tabs"></div><div id="tools"></div><div id="sz"><span id="tip"></span><button data-b="0">เล็ก</button><button data-b="2">กลาง</button><button data-b="5">ใหญ่</button></div></nav>
+<output id="fps" hidden></output>
+
+<div id="dock">
+ <section id="tray" class="panel" aria-label="เครื่องมือในหมวด" hidden></section>
+ <section id="bar" class="panel" aria-label="เครื่องมือที่เลือก" hidden></section>
+ <nav id="nav" class="panel" aria-label="หมวดเครื่องมือ"></nav>
+</div>
+<aside id="side" class="panel" data-vine="1" aria-label="ข้อมูล" hidden><div id="card"><h2 id="ch"></h2><div id="cp"></div><div class="row"><button id="cf">ติดตาม</button><button id="cx">ปิด</button></div></div><div id="world"></div></aside>
+
+<div id="veil" hidden></div>
+<section id="dlg" class="panel" data-vine="2" role="dialog" aria-modal="true" aria-labelledby="dh" hidden><div class="dhead"><h2 id="dh"></h2><button id="dx" aria-label="ปิดหน้าต่าง"></button></div><div id="dtabs" role="tablist"></div><div id="dbody" role="tabpanel"></div></section>
+<div id="veil2" hidden></div>
+<section id="ask" class="panel" data-vine="1" role="alertdialog" aria-modal="true" aria-labelledby="ah" aria-describedby="ap" hidden><h2 id="ah"></h2><p id="ap"></p><div class="row"><button id="ano">ยกเลิก</button><button id="ayes" class="hot"></button></div></section>
+<i id="ring" hidden></i>
+<section id="tut" class="panel" role="dialog" aria-label="คำแนะนำการเล่น" hidden><p id="tn"></p><h2 id="th"></h2><p id="tp"></p><div class="row"><button id="tskip">ข้าม</button><button id="tnext" class="hot">ต่อไป</button></div></section>
+
+<div id="load"><h1>โลกในกำมือ</h1><p id="lt">กำลังสกัดหินก้อนแรก</p><div id="lb" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
 <script src="js/core.js"></script>
 <script src="js/sim.js"></script>
 <script src="js/save.js"></script>
-<script src="js/legacy-art.js"></script>
 <script src="js/art/kit.js"></script>
 <script src="js/art/ground.js"></script>
 <script src="js/art/objects.js"></script>
@@ -26,6 +44,8 @@
 <script src="js/art/art.js"></script>
 <script src="js/render.js"></script>
 <script src="js/live.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/tools.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/main.js"></script>
 </body></html>

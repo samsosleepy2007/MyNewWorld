@@ -31,6 +31,8 @@ const RAMP={
  skinZ:'1f2f26 2e4437 415c4a 57755f 6f8f77 8ca890 adc1ad d2dcce',
  hide:'2c1b12 482e1d 68442b 88603f a57c55 c09a70 d8b890 ebd5b4',
  honey:'3f2a1a 5f4227 836039 a78150 c4a06a dabb87 ebd4a6 f8eac8',
+ stone:'1c1916 2e2a26 45403a 5a544c 6b655c 857d72 a39a8c c4baa9',
+ moss:'1f2a14 33451d 485f28 5f7d35 779547 8fae4a b0c870 d0e09a',
  dragon:'2b060c 4a0b13 6e121b 951d25 bb2f30 d84b41 ee7560 fbab90'};
 for(const k in RAMP)RAMP[k]=RAMP[k].split(' ').map(h=>[0,2,4].map(i=>parseInt(h.substr(i,2),16)));
 const RN=Object.keys(RAMP),RI=Object.fromEntries(RN.map((k,i)=>[k,i])),RT=new Uint8Array(RN.length*24);
@@ -67,6 +69,8 @@ function sprS(c,s,li,X,Y,z){const k=1<<li,f=z/AS;c.drawImage(pages[s.p][li],s.x/
 // ---------- วาดเป็นพิกเซลโดยตรง ----------
 class Pix{constructor(w,h){this.w=w;this.h=h;this.d=new ImageData(w,h);this.a=this.d.data}
  set(x,y,ramp,v,al=255){x|=0;y|=0;if(x<0||y<0||x>=this.w||y>=this.h)return;const l=clamp(Math.floor(v*8+BAYER[(y&3)*4+(x&3)]*.7),0,7),q=(RI[ramp]*8+l)*3,i=(y*this.w+x)*4,a=this.a;a[i]=RT[q];a[i+1]=RT[q+1];a[i+2]=RT[q+2];a[i+3]=al}
+ // ไล่สีต่อเนื่องไม่มีลายจุด ใช้กับภาพที่จะถูกยืดหรือย่อไม่เท่ากันสองแกน
+ smooth(x,y,ramp,v){const f=clamp(v*8-.15,0,7),l=Math.min(6,f|0),t=f-l,q=(RI[ramp]*8+l)*3,i=(y*this.w+x)*4,a=this.a;for(let k=0;k<3;k++)a[i+k]=RT[q+k]*(1-t)+RT[q+3+k]*t;a[i+3]=255}
  canvas(){const c=mk(this.w,this.h);rd(c).putImageData(this.d,0,0);return c}}
 
 // ปรับสไปรต์ที่วาดด้วย path ให้เป็นพิกเซลอาร์ต: ขอบคม สีเข้าชุดกลาง เส้นขอบเข้มฝั่งเงา
